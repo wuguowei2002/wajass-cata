@@ -1504,21 +1504,21 @@
                 <input 
                   type="number" 
                   min="0" 
-            <!-- 快捷數量設定列 (已移除 +6盒 按鈕) -->
-            <div class="flex items-center pt-1 border-t border-zinc-100">
-              <div class="flex items-center border border-zinc-300 rounded-lg bg-white overflow-hidden w-full">
-                <button type="button" onclick="adjustColorDraftQty('${c.code}', -1)" class="w-8 h-8 flex items-center justify-center text-zinc-600 hover:bg-zinc-100 font-bold text-sm">-</button>
-                <input 
-                  type="number" 
-                  min="0" 
                   max="999" 
                   value="${qty}" 
                   onchange="setColorDraftQty('${c.code}', this.value)"
                   onfocus="this.select()"
-                  class="w-full h-8 text-center text-sm font-extrabold ${isSelected ? 'text-salon-goldDark' : 'text-zinc-700'} focus:outline-none"
+                  class="w-full h-7 text-center text-xs font-extrabold ${isSelected ? 'text-salon-goldDark' : 'text-zinc-700'} focus:outline-none"
                 />
-                <button type="button" onclick="adjustColorDraftQty('${c.code}', 1)" class="w-8 h-8 flex items-center justify-center text-zinc-600 hover:bg-zinc-100 font-bold text-sm">+</button>
+                <button type="button" onclick="adjustColorDraftQty('${c.code}', 1)" class="w-7 h-7 flex items-center justify-center text-zinc-600 hover:bg-zinc-100 font-bold text-xs">+</button>
               </div>
+              <button 
+                type="button" 
+                onclick="adjustColorDraftQty('${c.code}', 10)" 
+                title="快速加 10 條"
+                class="px-2 h-7 rounded-lg bg-zinc-100 hover:bg-salon-gold/25 text-zinc-700 hover:text-salon-goldDark text-[11px] font-bold transition shrink-0">
+                +10條
+              </button>
             </div>
           </div>
         `;
