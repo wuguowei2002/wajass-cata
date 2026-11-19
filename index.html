@@ -2,8 +2,8 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>WAJASS BUSINESS | 威傑士專業髮品商家下單系統</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>WAJASS BUBINESS | 威傑士專業髮品商家下單系統</title>
   <!-- 載入 Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- 載入 Google Fonts (Noto Sans TC 與 Inter) -->
@@ -23,10 +23,10 @@
             salon: {
               dark: '#18181b',      // 質感深灰黑
               charcoal: '#27272a',  // 炭灰卡片
-              gold: '#c52828',      // 香檳金主色
-              goldLight: '#ffd8d8', // 淺香檳金
-              goldDark: '#a51d25',  // 深香檳金
-              cream: '#faf9f7',     // 暖白背景
+              gold: '#c5a059',      // 香檳金主色
+              goldLight: '#e5cfa0', // 淺香檳金
+              goldDark: '#9e7b36',  // 深香檳金
+              cream: '#faf8f5',     // 暖白背景
             }
           }
         }
@@ -36,7 +36,7 @@
   <style>
     /* 自訂捲軸與微調 */
     html, body {
-      background-color: #faf9f7;
+      background-color: #f4f4f6;
       color: #18181b;
       font-size: 16px;
       touch-action: manipulation;
@@ -64,64 +64,6 @@
       -webkit-appearance: none; 
       margin: 0; 
     }
-
-    /* WAJASS B2B · responsive & lightweight refinements */
-    :root { color-scheme: light; --wajass-red:#c52828; --wajass-ink:#18181b; --wajass-paper:#faf9f7; }
-    *, *::before, *::after { box-sizing: border-box; }
-    html { width:100%; min-width:0; overflow-x:clip; -webkit-text-size-adjust:100%; }
-    body { width:100%; min-width:0; margin:0; overflow-x:clip; }
-    main, section, header, footer { min-width:0; }
-    img, svg { max-width:100%; }
-    input, select, textarea { min-width:0; }
-    @media (max-width: 767px) {
-      input, select, textarea { font-size:16px !important; } /* prevent focus zoom on iOS */
-    }
-    button, a, input, select { -webkit-tap-highlight-color:transparent; }
-    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline:2px solid var(--wajass-red); outline-offset:2px; }
-    ::selection { background:#f6caca; color:#18181b; }
-    /* Google Sites embeds may provide a shorter visual viewport than 100vh. */
-    #cart-drawer { height:100dvh; max-height:100dvh; }
-    #cart-drawer > div:nth-child(2) { max-height:100dvh; min-height:0; overflow-y:auto; overscroll-behavior-y:contain; -webkit-overflow-scrolling:touch; }
-    #cart-items-container { flex:0 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; }
-    @media (min-width:1024px) {
-      #cart-drawer { height:auto; max-height:none; }
-      #cart-drawer > div:nth-child(2) { max-height:none; overflow:visible; }
-    }
-    #topup-modal, #checkout-modal, #receipt-modal, #color-picker-modal {
-      height:100dvh; max-height:100dvh; overflow-y:auto; overscroll-behavior:contain;
-      -webkit-overflow-scrolling:touch; align-items:safe center;
-    }
-    /* Fit every dialog within iframe viewport and scroll its contents, not a clipped box. */
-    #topup-modal > div, #checkout-modal > div, #receipt-modal > div {
-      max-height:calc(100dvh - 24px); min-height:0; display:flex; flex-direction:column; overflow:hidden;
-    }
-    #topup-modal form, #checkout-modal form, #receipt-content {
-      min-height:0; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch;
-    }
-    #color-picker-modal > div { max-height:calc(100dvh - 16px); min-height:0; }
-    #cp-grid-container { min-height:0; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; }
-    #cp-group-tabs { flex-shrink:0; }
-    @media (max-width:639px) {
-      #topup-modal, #checkout-modal, #receipt-modal { padding:8px; }
-      #topup-modal > div, #checkout-modal > div, #receipt-modal > div { max-height:calc(100dvh - 16px); }
-      #topup-modal form, #checkout-modal form { padding:16px; }
-      #color-picker-modal { padding:4px; }
-      #color-picker-modal > div { max-height:calc(100dvh - 8px); }
-      #color-picker-modal .shrink-0 { min-width:0; }
-    }
-    /* Branding: quieter surfaces, refined red accents, no heavy glass effects. */
-    .bg-salon-gold.text-salon-dark, button.bg-salon-gold { color:#fff !important; }
-    .bg-salon-gold\/20 { background-color:rgba(197,40,40,.10) !important; }
-    .bg-amber-50, .bg-amber-50\/70, .bg-amber-50\/80 { background-color:#fff6f5 !important; }
-    .hover\:bg-salon-goldLight:hover { background-color:#a51d25 !important; color:white !important; }
-    #product-grid > div { transition: box-shadow .18s ease, border-color .18s ease; }
-    #product-grid > div:hover { border-color:#e5c5c5; box-shadow:0 7px 22px rgba(24,24,27,.055); }
-    @keyframes wajass-enter { from {opacity:0; transform:translateY(8px)} to {opacity:1; transform:translateY(0)} }
-    #product-grid > div { animation:wajass-enter .28s ease both; }
-    #topup-modal.flex > div, #checkout-modal.flex > div, #receipt-modal.flex > div, #color-picker-modal.flex > div { animation:wajass-enter .2s ease both; }
-    @media (prefers-reduced-motion:reduce) {
-      *, *::before, *::after { animation-duration:.01ms !important; transition-duration:.01ms !important; scroll-behavior:auto !important; }
-    }
   </style>
 </head>
 <body class="antialiased min-h-screen flex flex-col">
@@ -129,27 +71,7 @@
   <!-- 頂部品牌導覽列 + 儲值金模擬測試器 (自然隨頁面滑動，不鎖定於頂部) -->
   <header class="bg-salon-dark text-white shadow-lg border-b border-zinc-800">
     <!-- 業主測試控制條 (模擬不同經銷商儲值餘額) -->
-    <div class="bg-zinc-900 border-b border-zinc-800 px-3 sm:px-4 py-2 text-sm">
-      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
-        <div class="flex flex-wrap items-center gap-2 text-zinc-400">
-          <span class="inline-flex items-center px-2 py-0.5 rounded text-sm font-medium bg-salon-gold/20 text-salon-goldLight border border-salon-gold/30">
-            模擬測試工具列
-          </span>
-          <span>點擊切換帳戶餘額，測試「餘額不足強迫先儲值」與「預付儲值」：</span>
-        </div>
-        <div class="flex flex-wrap items-center gap-1.5">
-          <button onclick="setBalance(50000)" id="btn-bal-50000" class="bal-preset px-2.5 py-1.5 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-200 transition border border-zinc-700 text-sm">
-            充足 ($50,000)
-          </button>
-          <button onclick="setBalance(2500)" id="btn-bal-2500" class="bal-preset px-2.5 py-1.5 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-200 transition border border-zinc-700 text-sm">
-            低餘額 ($2,500)
-          </button>
-          <button onclick="setBalance(0)" id="btn-bal-0" class="bal-preset px-2.5 py-1.5 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-200 transition border border-zinc-700 text-sm">
-            無儲值 ($0)
-          </button>
-        </div>
-      </div>
-    </div>
+    
 
     <!-- 主導覽列 -->
     <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5 sm:py-0 sm:h-16 flex items-center justify-between gap-2 sm:gap-4">
@@ -178,7 +100,7 @@
         </div>
         <div class="min-w-0">
           <div class="font-bold tracking-wide sm:tracking-wider text-sm sm:text-lg text-white leading-tight truncate">
-            WAJASS <span class="text-salon-gold font-normal hidden sm:inline">BUSINESS</span>
+            WAJASS <span class="text-salon-gold font-normal hidden sm:inline">BUBINESS</span>
           </div>
           <div class="text-sm text-zinc-400 hidden sm:block">威傑士專業髮品商家下單系統</div>
         </div>
@@ -309,19 +231,19 @@
       <!-- 右側：智慧批發訂購單 (桌面版固定側邊欄 / 手機版抽屜) -->
       <aside id="cart-drawer" class="fixed inset-0 z-40 lg:static lg:z-auto lg:w-[34%] xl:w-[32%] hidden lg:block">
         <!-- 手機版背景遮罩 -->
-        <div onclick="toggleMobileCart()" class="fixed inset-0 bg-black/60  lg:hidden"></div>
+        <div onclick="toggleMobileCart()" class="fixed inset-0 bg-black/60 backdrop-blur-xs lg:hidden"></div>
         
         <!-- 購物車主體面板 -->
         <div class="relative ml-auto w-full max-w-md lg:max-w-none h-full lg:h-auto bg-white lg:rounded-2xl shadow-xl border border-zinc-200 flex flex-col lg:sticky lg:top-6 overflow-hidden">
           
-          <!-- 購物車標題 -->
-          <div class="bg-salon-dark text-white px-5 py-4 flex items-center justify-between">
-            <div class="flex items-center gap-2">
-              <i data-lucide="clipboard-list" class="w-5 h-5 text-salon-gold"></i>
-              <h2 class="font-bold text-base">沙龍批發訂購單</h2>
-              <span id="cart-total-qty" class="bg-salon-gold text-salon-dark text-xs font-bold px-2 py-0.5 rounded-full">0 件</span>
+          <!-- 購物車標題 (商家名稱 + 商品訂購單) -->
+          <div class="bg-salon-dark text-white px-5 py-4 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <i data-lucide="clipboard-list" class="w-5 h-5 text-salon-gold shrink-0"></i>
+              <h2 id="cart-header-title" class="font-bold text-base truncate">米蘭時尚沙龍 商品訂購單</h2>
+              <span id="cart-total-qty" class="bg-salon-gold text-salon-dark text-xs font-bold px-2 py-0.5 rounded-full shrink-0">0 件</span>
             </div>
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-2 shrink-0">
               <button onclick="clearCart()" class="text-xs text-zinc-400 hover:text-white transition" title="清空購物車">
                 清空
               </button>
@@ -331,7 +253,7 @@
             </div>
           </div>
 
-          <!-- 核心邏輯狀態橫幅：【儲值優惠價】 vs 【選項A：餘額不足切換零買價】 -->
+          <!-- 核心邏輯狀態橫幅：【儲值優惠價】 vs 【無儲值零買價】 vs 【餘額不足需先儲值】 -->
           <div id="pricing-status-banner" class="px-4 py-3 text-xs border-b transition-colors duration-300">
             <!-- 由 JS 動態渲染狀態提示 -->
           </div>
@@ -385,7 +307,44 @@
                 </div>
               </div>
 
-              <!-- 模式 2：儲值金不足（扣款後將為負值） -> 強迫先再儲值才能訂購 -->
+              <!-- 模式 2：無儲值金 ($0) -> 以商家零買價計算，開放信用卡 / ATM 虛擬帳號直接結帳 -->
+              <div id="payment-mode-retail" class="hidden bg-zinc-100/90 border border-zinc-300 rounded-xl p-3 space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-1.5">
+                    <i data-lucide="credit-card" class="w-4 h-4 text-zinc-700"></i>
+                    <span class="text-xs font-bold text-zinc-900">無儲值・商家零買價結帳</span>
+                  </div>
+                  <span class="text-sm font-semibold text-zinc-700 bg-white border border-zinc-300 px-2 py-0.5 rounded">原價計算</span>
+                </div>
+
+                <div class="space-y-1.5">
+                  <label class="flex items-center justify-between p-2.5 rounded-lg border border-zinc-300 bg-white cursor-pointer hover:border-salon-dark transition">
+                    <div class="flex items-center gap-2">
+                      <input type="radio" name="retail-payment-method" value="信用卡線上刷卡" checked class="accent-salon-dark w-4 h-4">
+                      <span class="text-sm font-bold text-zinc-900">信用卡線上刷卡</span>
+                    </div>
+                    <span class="text-sm text-zinc-500">即時授權</span>
+                  </label>
+
+                  <label class="flex items-center justify-between p-2.5 rounded-lg border border-zinc-300 bg-white cursor-pointer hover:border-salon-dark transition">
+                    <div class="flex items-center gap-2">
+                      <input type="radio" name="retail-payment-method" value="ATM 虛擬帳號轉帳" class="accent-salon-dark w-4 h-4">
+                      <span class="text-sm font-bold text-zinc-900">ATM 虛擬帳號轉帳</span>
+                    </div>
+                    <span class="text-sm text-zinc-500">專屬帳號</span>
+                  </label>
+                </div>
+
+                <button 
+                  type="button" 
+                  onclick="openTopupModal()"
+                  class="w-full py-2 px-3 rounded-lg bg-amber-50 hover:bg-amber-100 text-salon-goldDark border border-salon-gold/40 text-sm font-bold transition flex items-center justify-center gap-1.5">
+                  <i data-lucide="sparkles" class="w-4 h-4"></i>
+                  <span>改用預付儲值，本單立即省 $<span id="retail-potential-savings">0</span></span>
+                </button>
+              </div>
+
+              <!-- 模式 3：有儲值金但餘額不足（扣款後將為負值） -> 強迫先再儲值才能訂購 -->
               <div id="payment-mode-insufficient" class="hidden bg-red-50 border border-red-200 rounded-xl p-3.5 space-y-2.5">
                 <div class="flex items-start gap-2">
                   <i data-lucide="shield-alert" class="w-4 h-4 text-red-600 shrink-0 mt-0.5"></i>
@@ -422,7 +381,7 @@
   </main>
 
   <!-- 預付儲值金加值 Modal -->
-  <div id="topup-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/65 ">
+  <div id="topup-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/65 backdrop-blur-xs">
     <div class="bg-white rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl border border-zinc-200">
       <div class="bg-salon-dark text-white px-6 py-4 flex items-center justify-between">
         <h3 class="font-bold text-base flex items-center gap-2">
@@ -521,7 +480,7 @@
   </div>
 
   <!-- 140色染膏多色號選購 Modal -->
-  <div id="color-picker-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-2 sm:p-4 bg-black/70 ">
+  <div id="color-picker-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-2 sm:p-4 bg-black/70 backdrop-blur-xs">
     <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[92vh] flex flex-col overflow-hidden shadow-2xl border border-zinc-200">
       <!-- 彈窗頂部標題列 -->
       <div class="bg-salon-dark text-white px-5 py-4 flex items-center justify-between shrink-0">
@@ -622,7 +581,7 @@
   </div>
 
   <!-- 結帳資訊填寫 Modal -->
-  <div id="checkout-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/60 ">
+  <div id="checkout-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
     <div class="bg-white rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl border border-zinc-200 animate-fadeIn">
       <div class="bg-salon-dark text-white px-6 py-4 flex items-center justify-between">
         <h3 class="font-bold text-base flex items-center gap-2">
@@ -643,7 +602,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <div>
             <label class="block text-xs font-semibold text-zinc-700 mb-1">沙龍店名 / 公司名稱 *</label>
-            <input type="text" id="input-salon-name" value="米蘭時尚髮藝沙龍" required class="w-full px-3 py-2 text-sm rounded-lg border border-zinc-300 focus:outline-none focus:border-salon-gold">
+            <input type="text" id="input-salon-name" value="米蘭時尚沙龍" oninput="updateMerchantTitle(this.value)" required class="w-full px-3 py-2 text-sm rounded-lg border border-zinc-300 focus:outline-none focus:border-salon-gold">
           </div>
           <div>
             <label class="block text-xs font-semibold text-zinc-700 mb-1">聯絡人 / 設計師 *</label>
@@ -685,7 +644,7 @@
   </div>
 
   <!-- 訂單成立憑證 Modal -->
-  <div id="receipt-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/65 ">
+  <div id="receipt-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/65 backdrop-blur-xs">
     <div class="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl border border-zinc-200">
       <div class="bg-emerald-600 text-white px-6 py-5 text-center">
         <div class="w-12 h-12 rounded-full bg-white/20 flex items-center justify-center mx-auto mb-2">
@@ -1026,6 +985,7 @@
     // 3. 系統狀態管理 (State)
     // ==========================================
     let state = {
+      merchantName: "米蘭時尚沙龍",
       prepaidBalance: 50000, // 預設經銷商儲值餘額 $50,000
       selectedTopupAmount: 50000, // 預設儲值選擇金額 5萬
       selectedC1: "全部",
@@ -1062,10 +1022,21 @@
       return num.toLocaleString('zh-TW');
     }
 
+    // 更新購物車標題：商家名稱 + 商品訂購單
+    function updateMerchantTitle(name) {
+      const cleanName = (name || "").trim() || "米蘭時尚沙龍";
+      state.merchantName = cleanName;
+      const headerEl = document.getElementById('cart-header-title');
+      if (headerEl) {
+        headerEl.textContent = `${cleanName} 商品訂購單`;
+      }
+    }
+
     // ==========================================
     // 4. 初始化與渲染三層分類
     // ==========================================
     function init() {
+      updateMerchantTitle(state.merchantName);
       renderCategories();
       renderProducts();
       renderCart();
@@ -1076,6 +1047,7 @@
     function setBalance(amount) {
       state.prepaidBalance = amount;
       updateBalanceUI();
+      renderProducts();
       renderCart();
       showToast(`已切換模擬儲值餘額為 $${formatNum(amount)}`);
     }
@@ -1255,7 +1227,6 @@
                 src="${p.image}" 
                 alt="${p.name}" 
                 loading="lazy"
-                decoding="async"
                 onerror="this.onerror=null;this.src='${fallbackUrl}';"
                 class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
               />
@@ -1265,7 +1236,7 @@
 
               <!-- 左上角貨號 & 右上角促銷標籤 -->
               <div class="absolute top-2 sm:top-3 inset-x-2 sm:inset-x-3 flex items-center justify-between gap-1">
-                <span class="text-[10px] sm:text-[11px] font-mono font-medium bg-black/55 text-white px-1.5 sm:px-2.5 py-0.5 rounded ">
+                <span class="text-[10px] sm:text-[11px] font-mono font-medium bg-black/55 text-white px-1.5 sm:px-2.5 py-0.5 rounded backdrop-blur-xs">
                   ${p.id}
                 </span>
                 ${p.badge ? `<span class="text-[10px] sm:text-[11px] font-bold bg-salon-gold text-salon-dark px-1.5 sm:px-2.5 py-0.5 rounded shadow-sm truncate max-w-[72px] sm:max-w-none">${p.badge}</span>` : ''}
@@ -1287,43 +1258,36 @@
                 </h3>
                 ${hasVariants ? `
                   <div class="mt-2">
-                    <div class="text-sm text-zinc-500 mb-1 flex items-center gap-1">
-                      <i data-lucide="layers" class="w-3.5 h-3.5 text-salon-goldDark shrink-0"></i>
-                      <span>選擇規格：</span>
-                    </div>
-                    <div class="flex flex-wrap gap-1.5">
-                      ${p.variants.map((v, idx) => {
-                        const isSelected = idx === activeVariantIdx;
-                        return `
-                          <button 
-                            type="button" 
-                            onclick="selectProductVariant('${p.id}', ${idx})"
-                            class="px-2.5 py-1 rounded-lg text-sm font-bold border transition ${
-                              isSelected 
-                                ? 'bg-salon-dark text-salon-goldLight border-salon-dark shadow-xs' 
-                                : 'bg-white text-zinc-700 border-zinc-300 hover:border-zinc-500'
-                            }">
-                            ${v.label}
-                          </button>
-                        `;
-                      }).join('')}
+                    <label for="variant-select-${p.id}" class="sr-only">選擇規格</label>
+                    <div class="relative">
+                      <select 
+                        id="variant-select-${p.id}"
+                        onchange="selectProductVariant('${p.id}', Number(this.value))"
+                        class="w-full appearance-none bg-zinc-50 hover:bg-zinc-100 border border-zinc-300 text-zinc-900 text-sm font-bold rounded-lg pl-2.5 pr-8 py-1.5 focus:outline-none focus:border-salon-gold transition cursor-pointer">
+                        ${p.variants.map((v, idx) => `
+                          <option value="${idx}" ${idx === activeVariantIdx ? 'selected' : ''}>
+                            規格：${v.label}
+                          </option>
+                        `).join('')}
+                      </select>
+                      <i data-lucide="chevron-down" class="w-4 h-4 text-zinc-500 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
                     </div>
                   </div>
                 ` : `
-                  <p class="text-sm text-zinc-500 mt-1 flex items-center gap-1 truncate">
+                  <p class="text-sm text-zinc-500 mt-1.5 flex items-center gap-1 truncate">
                     <i data-lucide="package" class="w-3.5 h-3.5 text-zinc-400 shrink-0"></i>
                     <span class="truncate">${p.spec}</span>
                   </p>
                 `}
               </div>
 
-              <!-- 雙軌價格對比框 -->
+              <!-- 雙軌價格對比框 (無儲值金時強調零買價，有儲值金時強調儲值價) -->
               <div class="bg-zinc-50 rounded-lg sm:rounded-xl p-2.5 sm:p-3 border border-zinc-100 space-y-1 sm:space-y-1.5">
-                <div class="flex items-center justify-between text-sm text-zinc-500">
-                  <span>零買價：</span>
-                  <span class="font-semibold text-zinc-700">$${formatNum(displayRetail)}</span>
+                <div class="flex items-center justify-between text-sm ${state.prepaidBalance === 0 ? 'font-bold text-zinc-900' : 'text-zinc-500'}">
+                  <span>零買價${state.prepaidBalance === 0 ? ' (目前適用)' : ''}：</span>
+                  <span class="${state.prepaidBalance === 0 ? 'font-extrabold text-zinc-900' : 'font-semibold text-zinc-700'}">$${formatNum(displayRetail)}</span>
                 </div>
-                <div class="flex items-center justify-between text-sm">
+                <div class="flex items-center justify-between text-sm ${state.prepaidBalance === 0 ? 'opacity-80' : ''}">
                   <span class="font-bold text-salon-goldDark flex items-center gap-1">
                     <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
                     <span>儲值價：</span>
@@ -1403,7 +1367,9 @@
         }
       });
 
-      document.getElementById('cp-product-title').textContent = `${product.name} (儲值價 $${formatNum(product.prepaidPrice)}/支)`;
+      document.getElementById('cp-product-title').textContent = state.prepaidBalance === 0
+        ? `${product.name} (無儲值・零買價 $${formatNum(product.retailPrice)}/支)`
+        : `${product.name} (儲值價 $${formatNum(product.prepaidPrice)}/支)`;
       document.getElementById('cp-search-input').value = "";
 
       renderColorPickerTabs();
@@ -1413,7 +1379,6 @@
       const modal = document.getElementById('color-picker-modal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
-      modal.scrollTop = 0;
       lucide.createIcons();
     }
 
@@ -1519,21 +1484,21 @@
                 <input 
                   type="number" 
                   min="0" 
+            <!-- 快捷數量設定列 (已移除 +6盒 按鈕) -->
+            <div class="flex items-center pt-1 border-t border-zinc-100">
+              <div class="flex items-center border border-zinc-300 rounded-lg bg-white overflow-hidden w-full">
+                <button type="button" onclick="adjustColorDraftQty('${c.code}', -1)" class="w-8 h-8 flex items-center justify-center text-zinc-600 hover:bg-zinc-100 font-bold text-sm">-</button>
+                <input 
+                  type="number" 
+                  min="0" 
                   max="999" 
                   value="${qty}" 
                   onchange="setColorDraftQty('${c.code}', this.value)"
                   onfocus="this.select()"
-                  class="w-full h-7 text-center text-xs font-extrabold ${isSelected ? 'text-salon-goldDark' : 'text-zinc-700'} focus:outline-none"
+                  class="w-full h-8 text-center text-sm font-extrabold ${isSelected ? 'text-salon-goldDark' : 'text-zinc-700'} focus:outline-none"
                 />
-                <button type="button" onclick="adjustColorDraftQty('${c.code}', 1)" class="w-7 h-7 flex items-center justify-center text-zinc-600 hover:bg-zinc-100 font-bold text-xs">+</button>
+                <button type="button" onclick="adjustColorDraftQty('${c.code}', 1)" class="w-8 h-8 flex items-center justify-center text-zinc-600 hover:bg-zinc-100 font-bold text-sm">+</button>
               </div>
-              <button 
-                type="button" 
-                onclick="adjustColorDraftQty('${c.code}', 6)"
-                title="快速 +6 支 (一盒)"
-                class="px-2 h-7 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-[11px] font-bold text-zinc-700 shrink-0 transition">
-                +6盒
-              </button>
             </div>
           </div>
         `;
@@ -1568,7 +1533,8 @@
       const entries = Object.entries(state.colorPicker.drafts).filter(([_, q]) => q > 0);
       const colorCount = entries.length;
       const totalQty = entries.reduce((sum, [_, q]) => sum + q, 0);
-      const subTotal = totalQty * (product ? product.prepaidPrice : 0);
+      const unitPrice = product ? (state.prepaidBalance === 0 ? product.retailPrice : product.prepaidPrice) : 0;
+      const subTotal = totalQty * unitPrice;
 
       document.getElementById('cp-selected-type-count').textContent = colorCount;
       document.getElementById('cp-summary-colors').textContent = colorCount;
@@ -1646,14 +1612,14 @@
       if (input) input.value = 1;
       renderCart();
       const specText = variantLabel ? ` (${variantLabel})` : "";
-      showToast(`已將「${product.name}${specText}」x ${qtyToAdd} 加入訂購單`);
+      showToast(`已加入「${product.name}${specText}」x ${qtyToAdd}`);
     }
 
     function updateCartQty(productId, delta, colorCode = "", variantLabel = "") {
       const idx = state.cart.findIndex(item => 
         item.productId === productId && 
-        (item.colorCode || "") === colorCode &&
-        (item.variantLabel || "") === variantLabel
+        (item.colorCode || "") === (colorCode || "") &&
+        (item.variantLabel || "") === (variantLabel || "")
       );
       if (idx === -1) return;
 
@@ -1671,7 +1637,10 @@
       showToast("已清空訂購單");
     }
 
-    // 計算購物車狀態與「儲值金不足強迫先儲值」判定結果
+    // 計算購物車狀態與計價結果：
+    // 1. 無儲值金 ($0)：整筆以【商家零買價】計價，可直接透過信用卡或 ATM 虛擬帳號結帳
+    // 2. 有儲值金且餘額充足 (餘額 >= 儲值價總額)：以【儲值優惠價】全額扣款
+    // 3. 有儲值金但餘額不足 (0 < 餘額 < 儲值價總額)：禁止負值扣款，強迫先再儲值才能訂購
     function getCartCalculation() {
       let totalQty = 0;
       let retailTotal = 0;
@@ -1692,14 +1661,12 @@
         };
       });
 
-      // 核心規則：
-      // 經銷商下單皆以「儲值優惠價」計算扣款；
-      // 若「儲值金餘額 < 整筆訂購金額」（扣款後將變為負值），則強迫必須先再儲值才能送出訂單。
       const isEmpty = detailedItems.length === 0;
-      const canUsePrepaid = !isEmpty && (state.prepaidBalance >= prepaidTotal);
-      const isInsufficient = !isEmpty && (state.prepaidBalance < prepaidTotal);
+      const isZeroPrepaidMode = !isEmpty && state.prepaidBalance === 0;
+      const canUsePrepaid = !isEmpty && state.prepaidBalance > 0 && (state.prepaidBalance >= prepaidTotal);
+      const isInsufficient = !isEmpty && state.prepaidBalance > 0 && (state.prepaidBalance < prepaidTotal);
       const shortage = isInsufficient ? (prepaidTotal - state.prepaidBalance) : 0;
-      const finalTotal = prepaidTotal;
+      const finalTotal = isZeroPrepaidMode ? retailTotal : prepaidTotal;
       const savings = retailTotal - prepaidTotal;
 
       return {
@@ -1708,6 +1675,7 @@
         retailTotal,
         prepaidTotal,
         isEmpty,
+        isZeroPrepaidMode,
         canUsePrepaid,
         isInsufficient,
         shortage,
@@ -1733,7 +1701,9 @@
         banner.innerHTML = `
           <div class="flex items-center gap-2">
             <i data-lucide="info" class="w-4 h-4 text-zinc-400 shrink-0"></i>
-            <span>目前訂購單尚無商品，帳戶儲值餘額為 <strong>$${formatNum(state.prepaidBalance)}</strong>。</span>
+            <span>${state.prepaidBalance === 0 
+              ? '目前帳戶無儲值金，商品將以<strong>【商家零買價】</strong>計算並可使用信用卡／ATM結帳。' 
+              : `目前訂購單尚無商品，帳戶儲值餘額為 <strong>$${formatNum(state.prepaidBalance)}</strong>。`}</span>
           </div>
         `;
       } else if (calc.canUsePrepaid) {
@@ -1744,6 +1714,17 @@
             <div>
               <div class="font-bold text-emerald-800">儲值金充足！可直接扣款並享【儲值優惠價】</div>
               <div class="text-[11px] text-emerald-700 mt-0.5">本單共為您省下 $${formatNum(calc.savings)} 採購成本。</div>
+            </div>
+          </div>
+        `;
+      } else if (calc.isZeroPrepaidMode) {
+        banner.className = "px-4 py-3 text-xs border-b bg-zinc-100 text-zinc-800 border-zinc-200";
+        banner.innerHTML = `
+          <div class="flex items-start gap-2">
+            <i data-lucide="shopping-bag" class="w-4 h-4 text-zinc-700 shrink-0 mt-0.5"></i>
+            <div>
+              <div class="font-bold text-zinc-900">無儲值帳戶・目前以【商家零買價】計算</div>
+              <div class="text-sm text-zinc-600 mt-0.5">可直接選擇下方信用卡或 ATM 虛擬帳號完成結帳。</div>
             </div>
           </div>
         `;
@@ -1774,7 +1755,7 @@
       } else {
         container.innerHTML = calc.detailedItems.map(item => {
           const p = item.product;
-          const activeUnitPrice = item.unitPrepaid;
+          const activeUnitPrice = calc.isZeroPrepaidMode ? item.unitRetail : item.unitPrepaid;
           const subTotal = activeUnitPrice * item.qty;
           const cCode = item.colorCode || "";
           const vLabel = item.variantLabel || "";
@@ -1798,10 +1779,13 @@
                 </div>
                 <div class="text-sm font-bold text-zinc-900 truncate mt-0.5">${p.name}</div>
                 <div class="mt-1 flex items-center gap-2 text-sm">
-                  <span class="font-bold text-salon-goldDark">
+                  <span class="font-bold ${calc.isZeroPrepaidMode ? 'text-zinc-900' : 'text-salon-goldDark'}">
                     $${formatNum(activeUnitPrice)}
                   </span>
-                  <span class="text-sm line-through text-zinc-400">$${formatNum(item.unitRetail)}</span>
+                  ${calc.isZeroPrepaidMode 
+                    ? `<span class="text-sm text-zinc-400">(儲值價 $${formatNum(item.unitPrepaid)})</span>`
+                    : `<span class="text-sm line-through text-zinc-400">$${formatNum(item.unitRetail)}</span>`
+                  }
                   ${cCode ? `<button type="button" onclick="openColorPickerModal('${p.id}')" class="text-sm text-blue-600 hover:underline ml-1">重選色號</button>` : ''}
                 </div>
               </div>
@@ -1826,16 +1810,32 @@
       const savingsRow = document.getElementById('savings-row');
       const activeBadge = document.getElementById('active-price-badge');
       const payPrepaidBox = document.getElementById('payment-mode-prepaid');
+      const payRetailBox = document.getElementById('payment-mode-retail');
       const payInsufficientBox = document.getElementById('payment-mode-insufficient');
 
       if (calc.isEmpty) {
         savingsRow.classList.add('hidden');
         activeBadge.classList.add('hidden');
         payPrepaidBox.classList.add('hidden');
+        payRetailBox.classList.add('hidden');
         payInsufficientBox.classList.add('hidden');
         document.getElementById('summary-final-total').textContent = '$0';
         checkoutBtn.disabled = true;
         checkoutBtnText.textContent = "確認訂購單並填寫出貨資訊";
+      } else if (calc.isZeroPrepaidMode) {
+        // 無儲值金：以商家零買價結算，開放信用卡或 ATM 虛擬帳號直接結帳
+        activeBadge.classList.remove('hidden');
+        savingsRow.classList.add('hidden');
+        document.getElementById('summary-final-total').textContent = `$${formatNum(calc.finalTotal)}`;
+        activeBadge.textContent = "商家零買價";
+        activeBadge.className = "inline-block text-sm px-2 py-0.5 rounded font-semibold mr-1 bg-zinc-200 text-zinc-800";
+
+        checkoutBtn.disabled = false;
+        checkoutBtnText.textContent = "以零買價前往結帳";
+        payPrepaidBox.classList.add('hidden');
+        payInsufficientBox.classList.add('hidden');
+        payRetailBox.classList.remove('hidden');
+        document.getElementById('retail-potential-savings').textContent = formatNum(calc.savings);
       } else {
         activeBadge.classList.remove('hidden');
         savingsRow.classList.remove('hidden');
@@ -1848,14 +1848,16 @@
           checkoutBtn.disabled = false;
           checkoutBtnText.textContent = "確認訂購單並填寫出貨資訊";
           payPrepaidBox.classList.remove('hidden');
+          payRetailBox.classList.add('hidden');
           payInsufficientBox.classList.add('hidden');
           document.getElementById('pay-cur-bal').textContent = formatNum(state.prepaidBalance);
           document.getElementById('pay-rem-bal').textContent = formatNum(state.prepaidBalance - calc.finalTotal);
         } else {
-          // 儲值金不足 -> 強迫先再儲值才能訂購
+          // 有儲值金但餘額不足 -> 強迫先再儲值才能訂購
           checkoutBtn.disabled = true;
           checkoutBtnText.textContent = "儲值金不足，請先加值再訂購";
           payPrepaidBox.classList.add('hidden');
+          payRetailBox.classList.add('hidden');
           payInsufficientBox.classList.remove('hidden');
           document.getElementById('pay-shortage-amount').textContent = `$${formatNum(calc.shortage)}`;
         }
@@ -1866,15 +1868,8 @@
 
     // 手機版購物車抽屜切換
     function toggleMobileCart() {
-      if (window.matchMedia('(min-width: 1024px)').matches) return;
       const drawer = document.getElementById('cart-drawer');
-      const opening = drawer.classList.contains('hidden');
-      drawer.classList.toggle('hidden', !opening);
-      drawer.setAttribute('aria-hidden', String(!opening));
-      if (opening) {
-        const pane = drawer.children[1];
-        if (pane) pane.scrollTop = 0;
-      }
+      drawer.classList.toggle('hidden');
     }
 
     // ==========================================
@@ -1886,7 +1881,6 @@
       const modal = document.getElementById('topup-modal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
-      modal.scrollTop = 0;
       lucide.createIcons();
     }
 
@@ -1968,7 +1962,6 @@
       const receiptModal = document.getElementById('receipt-modal');
       receiptModal.classList.remove('hidden');
       receiptModal.classList.add('flex');
-      receiptModal.scrollTop = 0;
       lucide.createIcons();
       showToast(`已成功預付儲值 $${formatNum(amount)}，現在可繼續完成訂購！`);
     }
@@ -1978,19 +1971,23 @@
     // ==========================================
     function openCheckoutModal() {
       const calc = getCartCalculation();
-      if (calc.isEmpty || !calc.canUsePrepaid) return;
+      if (calc.isEmpty || calc.isInsufficient) return;
+
+      const selectedRetailMethod = document.querySelector('input[name="retail-payment-method"]:checked')?.value || '信用卡線上刷卡';
+      const priceLabel = calc.isZeroPrepaidMode ? "商家零買價" : "儲值優惠價";
+      const paymentLabel = calc.isZeroPrepaidMode ? selectedRetailMethod : "預繳儲值金全額扣款";
 
       document.getElementById('modal-order-summary').innerHTML = `
         <div class="flex justify-between">
           <span class="text-zinc-500">計價基準：</span>
-          <span class="font-bold text-zinc-900">儲值優惠價 (共 ${calc.totalQty} 件商品)</span>
+          <span class="font-bold text-zinc-900">${priceLabel} (共 ${calc.totalQty} 件商品)</span>
         </div>
         <div class="flex justify-between">
           <span class="text-zinc-500">結帳付款方式：</span>
-          <span class="font-bold text-salon-goldDark">預繳儲值金全額扣款</span>
+          <span class="font-bold ${calc.isZeroPrepaidMode ? 'text-zinc-900' : 'text-salon-goldDark'}">${paymentLabel}</span>
         </div>
         <div class="flex justify-between pt-1.5 border-t border-zinc-200 text-sm">
-          <span class="font-bold text-zinc-800">訂單扣款總額：</span>
+          <span class="font-bold text-zinc-800">訂單應付總額：</span>
           <span class="font-extrabold text-zinc-900">$${formatNum(calc.finalTotal)}</span>
         </div>
       `;
@@ -1998,7 +1995,6 @@
       const modal = document.getElementById('checkout-modal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
-      modal.scrollTop = 0;
     }
 
     function closeCheckoutModal() {
@@ -2010,7 +2006,7 @@
     function submitOrder(e) {
       e.preventDefault();
       const calc = getCartCalculation();
-      if (calc.isEmpty || !calc.canUsePrepaid) return;
+      if (calc.isEmpty || calc.isInsufficient) return;
 
       const salonName = document.getElementById('input-salon-name').value;
       const contact = document.getElementById('input-contact').value;
@@ -2018,24 +2014,64 @@
       const address = document.getElementById('input-address').value;
 
       const orderNo = `SLN${new Date().getFullYear()}${Math.floor(100000 + Math.random() * 900000)}`;
+      let paymentDetailHtml = "";
 
-      // 扣除儲值餘額（已確保餘額 >= 訂單金額，不會產生負值）
-      state.prepaidBalance -= calc.finalTotal;
-      updateBalanceUI();
+      if (calc.isZeroPrepaidMode) {
+        // 無儲值金：以商家零買價進行信用卡或 ATM 虛擬帳號結帳
+        const selectedRetailMethod = document.querySelector('input[name="retail-payment-method"]:checked')?.value || '信用卡線上刷卡';
+        if (selectedRetailMethod.includes("ATM")) {
+          const virtualAcc = `822-9908-${Math.floor(10000000 + Math.random() * 90000000)}`;
+          paymentDetailHtml = `
+            <div class="p-3 rounded-xl bg-blue-50 border border-blue-200 space-y-1 text-xs">
+              <div class="font-bold text-blue-900">ATM 虛擬帳號轉帳資訊 (商家零買價)</div>
+              <div class="flex justify-between text-zinc-600">
+                <span>轉帳銀行代碼：</span>
+                <span class="font-mono font-bold text-zinc-900">822 (中國信託)</span>
+              </div>
+              <div class="flex justify-between text-zinc-600">
+                <span>專屬虛擬帳號：</span>
+                <span class="font-mono font-bold text-blue-700">${virtualAcc}</span>
+              </div>
+              <div class="flex justify-between text-zinc-600 pt-1 border-t border-blue-200/70">
+                <span>應轉帳金額：</span>
+                <span class="font-extrabold text-zinc-900">$${formatNum(calc.finalTotal)}</span>
+              </div>
+            </div>
+          `;
+        } else {
+          paymentDetailHtml = `
+            <div class="p-3 rounded-xl bg-zinc-100 border border-zinc-300 space-y-1 text-xs">
+              <div class="font-bold text-zinc-900">信用卡線上刷卡完成 (商家零買價)</div>
+              <div class="flex justify-between text-zinc-600">
+                <span>刷卡授權金額：</span>
+                <span class="font-extrabold text-zinc-900">$${formatNum(calc.finalTotal)}</span>
+              </div>
+              <div class="flex justify-between text-zinc-600">
+                <span>交易狀態：</span>
+                <span class="font-bold text-emerald-700">授權成功</span>
+              </div>
+            </div>
+          `;
+        }
+      } else {
+        // 扣除儲值餘額（已確保餘額 >= 訂單金額，不會產生負值）
+        state.prepaidBalance -= calc.finalTotal;
+        updateBalanceUI();
 
-      const paymentDetailHtml = `
-        <div class="p-3 rounded-xl bg-amber-50 border border-salon-gold/40 space-y-1 text-xs">
-          <div class="font-bold text-salon-goldDark">已從預繳儲值金全額扣款</div>
-          <div class="flex justify-between text-zinc-600">
-            <span>本次扣款金額：</span>
-            <span class="font-bold text-zinc-900">-$${formatNum(calc.finalTotal)}</span>
+        paymentDetailHtml = `
+          <div class="p-3 rounded-xl bg-amber-50 border border-salon-gold/40 space-y-1 text-xs">
+            <div class="font-bold text-salon-goldDark">已從預繳儲值金全額扣款</div>
+            <div class="flex justify-between text-zinc-600">
+              <span>本次扣款金額：</span>
+              <span class="font-bold text-zinc-900">-$${formatNum(calc.finalTotal)}</span>
+            </div>
+            <div class="flex justify-between text-zinc-600">
+              <span>最新剩餘儲值金：</span>
+              <span class="font-bold text-emerald-700">$${formatNum(state.prepaidBalance)}</span>
+            </div>
           </div>
-          <div class="flex justify-between text-zinc-600">
-            <span>最新剩餘儲值金：</span>
-            <span class="font-bold text-emerald-700">$${formatNum(state.prepaidBalance)}</span>
-          </div>
-        </div>
-      `;
+        `;
+      }
 
       document.getElementById('receipt-content').innerHTML = `
         <div class="space-y-2 border-b border-zinc-200 pb-3 text-xs">
@@ -2073,7 +2109,6 @@
       const receiptModal = document.getElementById('receipt-modal');
       receiptModal.classList.remove('hidden');
       receiptModal.classList.add('flex');
-      receiptModal.scrollTop = 0;
       lucide.createIcons();
     }
 
@@ -2094,21 +2129,6 @@
         toast.classList.add('opacity-0');
       }, 2400);
     }
-
-    // Escape closes the topmost interactive layer; avoid trapping touch scrolling.
-    document.addEventListener('keydown', (event) => {
-      if (event.key !== 'Escape') return;
-      const layers = [
-        ['receipt-modal', closeReceiptModal],
-        ['checkout-modal', closeCheckoutModal],
-        ['color-picker-modal', closeColorPickerModal],
-        ['topup-modal', closeTopupModal]
-      ];
-      for (const [id, close] of layers) {
-        if (!document.getElementById(id).classList.contains('hidden')) { close(); return; }
-      }
-      if (window.innerWidth < 1024 && !document.getElementById('cart-drawer').classList.contains('hidden')) toggleMobileCart();
-    });
 
     // 啟動頁面
     window.addEventListener('DOMContentLoaded', init);
