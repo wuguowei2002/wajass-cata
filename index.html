@@ -506,7 +506,7 @@
       </div>
     </div>
 
-
+    <!-- ==================== 4. 商品詳情彈窗（已移除點擊觸發） ==================== -->
     <!-- ==================== 5. CMS 新增 / 編輯商品彈窗 ==================== -->
     <div id="product-form-modal" class="hidden fixed inset-0 z-50 flex items-end justify-center bg-black/60 backdrop-blur-xs">
       <div class="w-full max-w-md bg-white rounded-t-3xl max-h-[92vh] flex flex-col overflow-hidden animate-slide-up shadow-2xl">
@@ -1079,7 +1079,6 @@
       // 同步訂購按鈕文字
       const btnText = settings.orderButtonText || '立即訂購';
       document.getElementById('storefront-order-btn-text').textContent = btnText;
-      document.getElementById('detail-order-btn-text').textContent = btnText;
 
       renderCategoryTabs();
       renderProductGrid();
@@ -1335,64 +1334,64 @@
       }).join('');
     }
 
-    // ==================== 商品詳情彈窗 ====================
-    function openProductDetail(productId) {
-      const product = products.find(p => p.id === productId);
-      if (!product) return;
+    // 渲染前台 col-3 商品卡片網格（純展示卡片，不可點擊跳出詳情視窗）
+    function renderProductGrid() {
+      const grid = document.getElementById('product-grid');
+      const emptyState = document.getElementById('empty-products-state');
 
-      const imgEl = document.getElementById('detail-img');
-      imgEl.src = product.image || PRESET_IMAGES[0];
-      imgEl.onerror = function() { this.src = PRESET_IMAGES[0]; };
+      // 篩選符合三層分類（支援多分類比對）與搜尋關鍵字的商品
+      const filtered = products.filter(p => {
+        if (!productMatchesCategoryFilter(p, activeCat1, activeCat2, activeCat3)) return false;
+        if (searchQuery) {
+          const q = searchQuery.toLowerCase();
+          const matchName = p.name.toLowerCase().includes(q);
+          const matchDesc = (p.description || '').toLowerCase().includes(q);
+          const matchSpecs = (p.specs || []).some(s => s.toLowerCase().includes(q));
+          if (!matchName && !matchDesc && !matchSpecs) return false;
+        }
+        return true;
+      });
 
-      document.getElementById('detail-name').textContent = product.name;
-      document.getElementById('detail-desc').textContent = product.description || '無詳細說明';
+      document.getElementById('product-count-label').textContent = `共 ${filtered.length} 件`;
 
-      // 組合所有三層分類路徑（支援多分類標籤顯示）
-      const paths = getProductCategoryPaths(product);
-      const breadcrumbEl = document.getElementById('detail-breadcrumb');
-      if (paths.length > 0) {
-        breadcrumbEl.className = 'flex flex-wrap items-center gap-1.5';
-        breadcrumbEl.innerHTML = paths.map(cp => {
-          const names = getCategoryPathNames(cp.cat1, cp.cat2, cp.cat3);
-          return `<span class="inline-flex items-center px-3 py-1 rounded-lg bg-brand-sand text-[15px] font-semibold text-black border border-black/10">${escapeHtml(names.join(' › '))}</span>`;
-        }).join('');
-      } else {
-        breadcrumbEl.className = 'inline-flex flex-wrap items-center gap-1 px-3 py-1 rounded-lg bg-brand-sand text-[15px] font-semibold text-black';
-        breadcrumbEl.textContent = '未分類商品';
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
       }
 
-      // 渲染可切換規格按鈕
-      const specsContainer = document.getElementById('detail-specs');
-      const specs = product.specs && product.specs.length > 0 ? product.specs : ['標準規格'];
-      specsContainer.innerHTML = specs.map((spec, idx) => `
-        <button 
-          type="button" 
-          onclick="selectDetailSpec(this)" 
-          class="detail-spec-pill px-3.5 py-1.5 rounded-xl text-[15px] font-bold border transition ${
-            idx === 0 
-              ? 'bg-black text-white border-black ring-2 ring-[#E8005F]/30' 
-              : 'bg-brand-bg text-black border-black/15 hover:border-[#E8005F]'
-          }"
-        >
-          ${escapeHtml(spec)}
-        </button>
-      `).join('');
+      emptyState.classList.add('hidden');
 
-      document.getElementById('product-detail-modal').classList.remove('hidden');
-      lucide.createIcons();
-    }
+      grid.innerHTML = filtered.map(product => {
+        return `
+          <article 
+            class="bg-white rounded-2xl p-1.5 border border-black/10 flex flex-col"
+          >
+            <!-- 4-1: 嚴格 1:1 比例商品主圖（高對比純淨框架） -->
+            <div class="w-full aspect-square rounded-xl overflow-hidden bg-white relative">
+              <img 
+                src="${escapeHtml(product.image || PRESET_IMAGES[0])}" 
+                alt="${escapeHtml(product.name)}" 
+                onerror="this.onerror=null;this.src='${PRESET_IMAGES[0]}';"
+                class="w-full h-full object-cover"
+                loading="lazy"
+              />
+            </div>
 
-    function selectDetailSpec(btn) {
-      document.querySelectorAll('.detail-spec-pill').forEach(el => {
-        el.classList.remove('bg-black', 'text-white', 'border-black', 'ring-2', 'ring-[#E8005F]/30');
-        el.classList.add('bg-brand-bg', 'text-black', 'border-black/15');
-      });
-      btn.classList.remove('bg-brand-bg', 'text-black', 'border-black/15');
-      btn.classList.add('bg-black', 'text-white', 'border-black', 'ring-2', 'ring-[#E8005F]/30');
-    }
+            <!-- 4-2: 商品名稱（15px）與簡述文字（13px） -->
+            <div class="pt-2 px-0.5 pb-1 flex-1 flex flex-col justify-between">
+              <h3 class="text-[15px] font-bold text-black line-clamp-2 leading-[1.3]">
+                ${escapeHtml(product.name)}
+              </h3>
 
-    function closeProductDetailModal() {
-      document.getElementById('product-detail-modal').classList.add('hidden');
+              <!-- 簡述文字（13px） -->
+              <p class="mt-1.5 text-[13px] text-brand-muted line-clamp-2 leading-[1.35]">
+                ${escapeHtml(product.description || '專業沙龍級髮品配方')}
+              </p>
+            </div>
+          </article>
+        `;
+      }).join('');
     }
 
     // ==================== 立即訂購按鈕行為 ====================
