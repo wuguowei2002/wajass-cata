@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>WAJASS BUBINESS | 威傑士專業髮品商家下單系統</title>
+  <title>WAJASS 威傑士專業髮品線上型錄</title>
   <!-- 載入 Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- 載入 Google Fonts (Noto Sans TC 與 Inter) -->
+  <!-- 載入 Google Fonts: Noto Sans TC 與 Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
   <!-- 載入 Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
   <script>
@@ -19,14 +19,24 @@
           fontFamily: {
             sans: ['"Inter"', '"Noto Sans TC"', 'sans-serif'],
           },
+          fontSize: {
+            // 全系統基礎最小字級鎖定 >= 15px（前台商品卡簡述獨立例外為 13px）
+            'xs': ['15px', { lineHeight: '1.35' }],
+            'sm': ['15px', { lineHeight: '1.45' }],
+            'base': ['16px', { lineHeight: '1.5' }],
+            'lg': ['18px', { lineHeight: '1.4' }],
+            'xl': ['20px', { lineHeight: '1.35' }],
+          },
           colors: {
-            salon: {
-              dark: '#18181b',      // 質感深灰黑
-              charcoal: '#27272a',  // 炭灰卡片
-              gold: '#c5a059',      // 香檳金主色
-              goldLight: '#e5cfa0', // 淺香檳金
-              goldDark: '#9e7b36',  // 深香檳金
-              cream: '#faf8f5',     // 暖白背景
+            brand: {
+              bg: '#FAFAFA',       // 極簡純淨微灰背景，襯托商品主圖
+              surface: '#FFFFFF',  // 純白商品卡片
+              ink: '#000000',      // 純黑主字與結構色
+              muted: '#4A4A4F',    // 高對比深灰輔助字
+              accent: '#E8005F',   // 前衛洋紅主強調色
+              orange: '#FF8622',   // 活力暖橘副強調色
+              sand: '#F2F2F4',     // 極簡中性灰標籤底
+              border: '#E2E2E6'    // 俐落細邊框
             }
           }
         }
@@ -34,23 +44,7 @@
     }
   </script>
   <style>
-    /* 自訂捲軸與微調 */
-    html, body {
-      background-color: #f4f4f6;
-      color: #18181b;
-      font-size: 16px;
-      touch-action: manipulation;
-      overscroll-behavior-x: none;
-    }
-    /* 全站最小文字不小於 14px (0.875rem) */
-    .text-xs,
-    .text-\[10px\],
-    .text-\[11px\],
-    .text-\[12px\],
-    .text-\[13px\] {
-      font-size: 0.875rem !important;
-      line-height: 1.4 !important;
-    }
+    /* 隱藏橫向捲軸但保留滑動功能 */
     .no-scrollbar::-webkit-scrollbar {
       display: none;
     }
@@ -58,1466 +52,1577 @@
       -ms-overflow-style: none;
       scrollbar-width: none;
     }
-    /* 隱藏 number input 預設箭頭 */
-    input[type=number]::-webkit-inner-spin-button, 
-    input[type=number]::-webkit-outer-spin-button { 
-      -webkit-appearance: none; 
-      margin: 0; 
+    /* 前衛極簡毛玻璃效果 */
+    .liquid-glass {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+    /* 前衛雙色漸層強調條與按鈕 */
+    .avant-gradient {
+      background: linear-gradient(135deg, #E8005F 0%, #FF8622 100%);
+    }
+    .avant-gradient-bar {
+      background: linear-gradient(90deg, #E8005F 0%, #FF8622 55%, #000000 100%);
+    }
+    /* 底部彈窗滑入動畫 */
+    @keyframes slideUp {
+      from { transform: translateY(100%); opacity: 0.5; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .animate-slide-up {
+      animation: slideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    /* 確保全系統基礎字級 >= 15px */
+    html, body {
+      font-size: 15px;
+      background-color: #111111;
+      color: #000000;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* 拖拉排序視覺提示樣式 */
+    .dragging-item {
+      opacity: 0.45;
+      transform: scale(0.99);
+    }
+    .drag-over-top {
+      box-shadow: 0 -3px 0 0 #E8005F !important;
+    }
+    .drag-over-bottom {
+      box-shadow: 0 3px 0 0 #FF8622 !important;
     }
   </style>
 </head>
-<body class="antialiased min-h-screen flex flex-col">
+<body class="antialiased selection:bg-[#E8005F] selection:text-white">
 
-  <!-- 頂部品牌導覽列 + 儲值金模擬測試器 (自然隨頁面滑動，不鎖定於頂部) -->
-  <header class="bg-salon-dark text-white shadow-lg border-b border-zinc-800">
-    <!-- 業主測試控制條 (模擬不同經銷商儲值餘額) -->
-    <div class="bg-zinc-900 border-b border-zinc-800 px-3 sm:px-4 py-2 text-sm">
-      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
-        <div class="flex flex-wrap items-center gap-2 text-zinc-400">
-          <span class="inline-flex items-center px-2 py-0.5 rounded text-sm font-medium bg-salon-gold/20 text-salon-goldLight border border-salon-gold/30">
-            模擬測試工具列
-          </span>
-          <span>點擊切換帳戶餘額，測試「餘額不足強迫先儲值」與「預付儲值」：</span>
-        </div>
-        <div class="flex flex-wrap items-center gap-1.5">
-          <button onclick="setBalance(50000)" id="btn-bal-50000" class="bal-preset px-2.5 py-1.5 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-200 transition border border-zinc-700 text-sm">
-            充足 ($50,000)
-          </button>
-          <button onclick="setBalance(2500)" id="btn-bal-2500" class="bal-preset px-2.5 py-1.5 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-200 transition border border-zinc-700 text-sm">
-            低餘額 ($2,500)
-          </button>
-          <button onclick="setBalance(0)" id="btn-bal-0" class="bal-preset px-2.5 py-1.5 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-200 transition border border-zinc-700 text-sm">
-            無儲值 ($0)
-          </button>
-        </div>
-      </div>
-    </div>
+  <!-- 手機版置中容器（桌面端模擬手機視窗，手機端全螢幕） -->
+  <div id="app" class="max-w-md mx-auto bg-brand-bg min-h-screen shadow-2xl relative flex flex-col justify-between overflow-x-clip">
 
-    <!-- 主導覽列 -->
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5 sm:py-0 sm:h-16 flex items-center justify-between gap-2 sm:gap-4">
-      <!-- 品牌 Logo -->
-      <div class="flex items-center gap-2 sm:gap-3 min-w-0 shrink">
-        <div class="h-8 sm:h-11 bg-white rounded-md sm:rounded-lg px-1.5 sm:px-2 py-0.5 sm:py-1 flex items-center justify-center shadow overflow-hidden shrink-0">
-          <!-- 使用上傳的 WAJASS 品牌 Logo，並透過 SVG 向量精準還原黑紅幾何字體與標語確保高解析顯示 -->
-          <svg viewBox="0 0 360 120" class="h-full w-auto" role="img" aria-label="WAJASS The Best Hair Style">
-            <!-- W -->
-            <path d="M12 22 L34 74 L52 34 L70 74 L92 22" fill="none" stroke="#111111" stroke-width="7.5" stroke-linecap="butt" stroke-linejoin="miter"/>
-            <!-- A + 紅色三角 -->
-            <path d="M98 74 L122 22 L146 74" fill="none" stroke="#111111" stroke-width="7.5" stroke-linejoin="miter"/>
-            <polygon points="122,46 111,74 133,74" fill="#d91e18"/>
-            <!-- J -->
-            <path d="M156 22 H188 V56 C188 68 180 74 169 74 C159 74 153 68 153 59" fill="none" stroke="#111111" stroke-width="7.5"/>
-            <!-- A + 紅色三角 -->
-            <path d="M198 74 L222 22 L246 74" fill="none" stroke="#111111" stroke-width="7.5" stroke-linejoin="miter"/>
-            <polygon points="222,46 211,74 233,74" fill="#d91e18"/>
-            <!-- S -->
-            <path d="M294 31 C290 24 282 21 273 21 C261 21 253 27 253 35 C253 44 261 47 274 50 C287 53 295 57 295 65 C295 73 286 78 273 78 C262 78 254 74 250 67" fill="none" stroke="#111111" stroke-width="7.5"/>
-            <!-- S -->
-            <path d="M346 31 C342 24 334 21 325 21 C313 21 305 27 305 35 C305 44 313 47 326 50 C339 53 347 57 347 65 C347 73 338 78 325 78 C314 78 306 74 302 67" fill="none" stroke="#111111" stroke-width="7.5"/>
-            <!-- The Best Hair Style 手寫感副標 -->
-            <text x="180" y="106" text-anchor="middle" fill="#18181b" font-family="'Georgia', 'Times New Roman', cursive, serif" font-style="italic" font-size="22" letter-spacing="0.8">The Best Hair Style</text>
-          </svg>
-        </div>
-        <div class="min-w-0">
-          <div class="font-bold tracking-wide sm:tracking-wider text-sm sm:text-lg text-white leading-tight truncate">
-            WAJASS <span class="text-salon-gold font-normal hidden sm:inline">BUBINESS</span>
-          </div>
-          <div class="text-sm text-zinc-400 hidden sm:block">威傑士專業髮品商家下單系統</div>
-        </div>
-      </div>
-
-      <!-- 搜尋框 (桌面版) -->
-      <div class="hidden md:flex flex-1 max-w-md mx-2">
-        <div class="relative w-full">
-          <i data-lucide="search" class="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-          <input 
-            type="text" 
-            id="search-input"
-            oninput="handleSearch(this.value)"
-            placeholder="搜尋產品名稱、貨號 (如 SH-101) 或功效..." 
-            class="w-full bg-zinc-800/90 text-sm text-white placeholder-zinc-400 pl-10 pr-4 py-2 rounded-lg border border-zinc-700 focus:outline-none focus:border-salon-gold transition"
-          />
-        </div>
-      </div>
-
-      <!-- 右側：經銷商儲值帳戶資訊 & 預付儲值選單按鈕 & 手機版購物車按鈕 -->
-      <div class="flex items-center gap-1.5 sm:gap-3.5 shrink-0">
-        <div class="text-right">
-          <div class="text-sm text-zinc-400 hidden sm:flex items-center justify-end gap-1">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-            <span>米蘭時尚沙龍 (VIP經銷)</span>
-          </div>
-          <div class="text-sm sm:text-base font-bold text-salon-goldLight flex items-center justify-end gap-1 sm:gap-1.5 whitespace-nowrap">
-            <i data-lucide="wallet" class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-salon-gold shrink-0 hidden min-[400px]:inline"></i>
-            <span>$<span id="display-balance">50,000</span></span>
-          </div>
-        </div>
-
-        <!-- 選單新增：預付儲值金功能按鈕 -->
-        <button 
-          onclick="openTopupModal()" 
-          class="px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-salon-goldLight border border-salon-gold/50 text-sm font-bold transition flex items-center gap-1 sm:gap-1.5 shrink-0 shadow-xs whitespace-nowrap">
-          <i data-lucide="plus-circle" class="w-4 h-4 text-salon-gold shrink-0 hidden min-[375px]:inline"></i>
-          <span>預付儲值</span>
-        </button>
-
-        <!-- 手機/平板購物車觸發按鈕 -->
-        <button onclick="toggleMobileCart()" class="lg:hidden relative p-2 sm:p-2.5 rounded-lg bg-salon-gold text-salon-dark font-semibold shadow hover:bg-salon-goldLight transition shrink-0">
-          <i data-lucide="shopping-bag" class="w-5 h-5"></i>
-          <span id="mobile-cart-badge" class="absolute -top-1.5 -right-1.5 bg-red-600 text-white text-sm font-bold min-w-[22px] h-[22px] px-1 rounded-full flex items-center justify-center">
-            0
-          </span>
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <!-- 三層分類篩選導覽區 -->
-  <section class="bg-white border-b border-zinc-200 shadow-sm">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 space-y-3">
+    <!-- ==================== 1. 前台型錄視圖 ==================== -->
+    <div id="storefront-view" class="flex-1 flex flex-col pb-24">
       
-      <!-- 手機版搜尋框 -->
-      <div class="md:hidden">
-        <div class="relative w-full">
-          <i data-lucide="search" class="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-          <input 
-            type="text" 
-            oninput="handleSearch(this.value)"
-            placeholder="搜尋產品名稱、貨號..." 
-            class="w-full bg-zinc-100 text-sm text-zinc-800 placeholder-zinc-400 pl-9 pr-4 py-2 rounded-lg border border-zinc-200 focus:outline-none focus:border-salon-gold"
-          />
-        </div>
-      </div>
+      <!-- Sticky Header 導覽列 + 三層分類 Tabs -->
+      <header class="sticky top-0 z-30 liquid-glass border-b border-black/10 transition-all">
+        <!-- 頂部 3px 前衛漸層識別線 -->
+        <div class="h-[3px] w-full avant-gradient-bar"></div>
 
-      <!-- 第一層分類：大類 (洗護 / 染髮 / 燙髮) -->
-      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
-        <span class="text-xs font-semibold text-zinc-400 uppercase tracking-wider shrink-0 mr-1">第一層大類：</span>
-        <div id="cat-level-1" class="flex items-center gap-2">
-          <!-- 由 JS 動態渲染 -->
-        </div>
-      </div>
-
-      <!-- 第二層分類：中類 (動態顯示) -->
-      <div id="cat-level-2-wrapper" class="hidden flex items-center gap-2 overflow-x-auto no-scrollbar pt-2 border-t border-zinc-100">
-        <span class="text-xs font-semibold text-zinc-400 shrink-0 mr-1">第二層中類：</span>
-        <div id="cat-level-2" class="flex items-center gap-2">
-          <!-- 由 JS 動態渲染 -->
-        </div>
-      </div>
-
-      <!-- 第三層分類：細項 (動態顯示) -->
-      <div id="cat-level-3-wrapper" class="hidden flex items-center gap-2 overflow-x-auto no-scrollbar pt-2 border-t border-zinc-100">
-        <span class="text-xs font-semibold text-zinc-400 shrink-0 mr-1">第三層細項：</span>
-        <div id="cat-level-3" class="flex items-center gap-1.5">
-          <!-- 由 JS 動態渲染 -->
-        </div>
-      </div>
-
-    </div>
-  </section>
-
-  <!-- 主要內容區：左側商品目錄 + 右側智慧批發購物車 -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
-    <div class="flex flex-col lg:flex-row gap-6 items-start">
-      
-      <!-- 左側：商品列表區 -->
-      <div class="w-full lg:w-[66%] xl:w-[68%]">
-        <!-- 麵包屑與統計列 -->
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-          <div class="flex items-center gap-1.5 text-sm text-zinc-600" id="breadcrumb-display">
-            <span class="font-semibold text-zinc-900">全部商品</span>
-          </div>
-          <div class="text-xs text-zinc-500">
-            共顯示 <span id="product-count" class="font-bold text-zinc-800">0</span> 項沙龍專業商品
-          </div>
-        </div>
-
-        <!-- 商品卡片網格 (720px 以下一排 2 張 / col-6，720px 以上一排 3 張) -->
-        <div id="product-grid" class="grid grid-cols-2 min-[720px]:grid-cols-3 gap-2.5 sm:gap-4">
-          <!-- 由 JS 動態生成商品卡片 -->
-        </div>
-
-        <!-- 無符合商品提示 -->
-        <div id="empty-products" class="hidden bg-white rounded-xl border border-zinc-200 p-12 text-center">
-          <i data-lucide="package-search" class="w-12 h-12 text-zinc-300 mx-auto mb-3"></i>
-          <h3 class="text-base font-semibold text-zinc-800">找不到符合條件的商品</h3>
-          <p class="text-sm text-zinc-500 mt-1">請嘗試切換其他分類標籤或清除搜尋關鍵字</p>
-          <button onclick="resetFilters()" class="mt-4 px-4 py-2 bg-salon-dark text-white text-sm rounded-lg hover:bg-zinc-800 transition">
-            顯示全部商品
-          </button>
-        </div>
-      </div>
-
-      <!-- 右側：智慧批發訂購單 (桌面版固定側邊欄 / 手機版抽屜) -->
-      <aside id="cart-drawer" class="fixed inset-0 z-40 lg:static lg:z-auto lg:w-[34%] xl:w-[32%] hidden lg:block">
-        <!-- 手機版背景遮罩 -->
-        <div onclick="toggleMobileCart()" class="fixed inset-0 bg-black/60 backdrop-blur-xs lg:hidden"></div>
-        
-        <!-- 購物車主體面板 -->
-        <div class="relative ml-auto w-full max-w-md lg:max-w-none h-full lg:h-auto bg-white lg:rounded-2xl shadow-xl border border-zinc-200 flex flex-col lg:sticky lg:top-6 overflow-hidden">
-          
-          <!-- 購物車標題 (商家名稱 + 商品訂購單) -->
-          <div class="bg-salon-dark text-white px-5 py-4 flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2 min-w-0">
-              <i data-lucide="clipboard-list" class="w-5 h-5 text-salon-gold shrink-0"></i>
-              <h2 id="cart-header-title" class="font-bold text-base truncate">米蘭時尚沙龍 商品訂購單</h2>
-              <span id="cart-total-qty" class="bg-salon-gold text-salon-dark text-xs font-bold px-2 py-0.5 rounded-full shrink-0">0 件</span>
+        <!-- 頂部品牌與功能列 -->
+        <div class="px-3.5 py-3 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 cursor-pointer min-w-0" onclick="resetStoreFilters()">
+            <div class="px-2.5 h-9 rounded-xl bg-black text-white flex items-center justify-center font-bold tracking-wider text-[15px] shadow-xs shrink-0 border-b-2 border-[#E8005F]">
+              WAJASS
             </div>
-            <div class="flex items-center gap-2 shrink-0">
-              <button onclick="clearCart()" class="text-xs text-zinc-400 hover:text-white transition" title="清空購物車">
-                清空
-              </button>
-              <button onclick="toggleMobileCart()" class="lg:hidden text-zinc-400 hover:text-white p-1">
-                <i data-lucide="x" class="w-5 h-5"></i>
-              </button>
+            <div class="min-w-0">
+              <h1 class="text-[16px] font-bold tracking-tight text-black leading-tight truncate">威傑士專業髮品線上型錄</h1>
             </div>
           </div>
 
-          <!-- 核心邏輯狀態橫幅：【儲值優惠價】 vs 【無儲值零買價】 vs 【餘額不足需先儲值】 -->
-          <div id="pricing-status-banner" class="px-4 py-3 text-xs border-b transition-colors duration-300">
-            <!-- 由 JS 動態渲染狀態提示 -->
-          </div>
-
-          <!-- 購物車商品明細列表 -->
-          <div id="cart-items-container" class="flex-1 overflow-y-auto max-h-[340px] lg:max-h-[360px] divide-y divide-zinc-100 px-4">
-            <!-- 由 JS 動態渲染購物車項目 -->
-          </div>
-
-          <!-- 結算金額與付款方式區 -->
-          <div id="cart-summary-section" class="bg-zinc-50 border-t border-zinc-200 p-4 space-y-3">
-            <!-- 金額對比明細 -->
-            <div class="space-y-1.5 text-sm">
-              <div class="flex justify-between text-zinc-500">
-                <span>商家零買原價總計：</span>
-                <span id="summary-retail-total" class="font-medium">$0</span>
-              </div>
-              <div class="flex justify-between text-salon-goldDark font-medium">
-                <span>預繳儲值優惠總計：</span>
-                <span id="summary-prepaid-total">$0</span>
-              </div>
-              <div id="savings-row" class="flex justify-between text-emerald-600 text-xs font-semibold">
-                <span>本次儲值價現省金額：</span>
-                <span id="summary-savings">-$0</span>
-              </div>
-              <div class="pt-2 border-t border-zinc-200 flex justify-between items-baseline">
-                <span class="font-bold text-zinc-900">應付訂單總額：</span>
-                <div class="text-right">
-                  <span id="active-price-badge" class="inline-block text-[11px] px-1.5 py-0.5 rounded font-semibold mr-1"></span>
-                  <span id="summary-final-total" class="text-xl font-bold text-zinc-900">$0</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- 付款方式自動判定區 -->
-            <div class="pt-2 border-t border-zinc-200">
-              <label class="block text-xs font-bold text-zinc-700 mb-2">付款與儲值金扣款狀態：</label>
-              
-              <!-- 模式 1：儲值金充足 -> 儲值金全額扣款 -->
-              <div id="payment-mode-prepaid" class="hidden bg-amber-50/80 border border-salon-gold/50 rounded-xl p-3">
-                <div class="flex items-center justify-between">
-                  <div class="flex items-center gap-2">
-                    <i data-lucide="check-circle-2" class="w-4 h-4 text-salon-goldDark"></i>
-                    <span class="text-xs font-bold text-zinc-900">預繳儲值金全額扣款</span>
-                  </div>
-                  <span class="text-[11px] font-semibold text-salon-goldDark bg-salon-gold/20 px-2 py-0.5 rounded">享優惠價</span>
-                </div>
-                <div class="mt-1.5 text-[11px] text-zinc-600 flex justify-between">
-                  <span>目前餘額：$<span id="pay-cur-bal">0</span></span>
-                  <span>扣款後剩餘：<strong class="text-zinc-900">$<span id="pay-rem-bal">0</span></strong></span>
-                </div>
-              </div>
-
-              <!-- 模式 2：無儲值金 ($0) -> 以商家零買價計算，開放信用卡 / ATM 虛擬帳號直接結帳 -->
-              <div id="payment-mode-retail" class="hidden bg-zinc-100/90 border border-zinc-300 rounded-xl p-3 space-y-2.5">
-                <div class="flex items-center justify-between">
-                  <div class="flex items-center gap-1.5">
-                    <i data-lucide="credit-card" class="w-4 h-4 text-zinc-700"></i>
-                    <span class="text-xs font-bold text-zinc-900">無儲值・商家零買價結帳</span>
-                  </div>
-                  <span class="text-sm font-semibold text-zinc-700 bg-white border border-zinc-300 px-2 py-0.5 rounded">原價計算</span>
-                </div>
-
-                <div class="space-y-1.5">
-                  <label class="flex items-center justify-between p-2.5 rounded-lg border border-zinc-300 bg-white cursor-pointer hover:border-salon-dark transition">
-                    <div class="flex items-center gap-2">
-                      <input type="radio" name="retail-payment-method" value="信用卡線上刷卡" checked class="accent-salon-dark w-4 h-4">
-                      <span class="text-sm font-bold text-zinc-900">信用卡線上刷卡</span>
-                    </div>
-                    <span class="text-sm text-zinc-500">即時授權</span>
-                  </label>
-
-                  <label class="flex items-center justify-between p-2.5 rounded-lg border border-zinc-300 bg-white cursor-pointer hover:border-salon-dark transition">
-                    <div class="flex items-center gap-2">
-                      <input type="radio" name="retail-payment-method" value="ATM 虛擬帳號轉帳" class="accent-salon-dark w-4 h-4">
-                      <span class="text-sm font-bold text-zinc-900">ATM 虛擬帳號轉帳</span>
-                    </div>
-                    <span class="text-sm text-zinc-500">專屬帳號</span>
-                  </label>
-                </div>
-
-                <button 
-                  type="button" 
-                  onclick="openTopupModal()"
-                  class="w-full py-2 px-3 rounded-lg bg-amber-50 hover:bg-amber-100 text-salon-goldDark border border-salon-gold/40 text-sm font-bold transition flex items-center justify-center gap-1.5">
-                  <i data-lucide="sparkles" class="w-4 h-4"></i>
-                  <span>改用預付儲值，本單立即省 $<span id="retail-potential-savings">0</span></span>
-                </button>
-              </div>
-
-              <!-- 模式 3：有儲值金但餘額不足（扣款後將為負值） -> 強迫先再儲值才能訂購 -->
-              <div id="payment-mode-insufficient" class="hidden bg-red-50 border border-red-200 rounded-xl p-3.5 space-y-2.5">
-                <div class="flex items-start gap-2">
-                  <i data-lucide="shield-alert" class="w-4 h-4 text-red-600 shrink-0 mt-0.5"></i>
-                  <div class="text-xs">
-                    <div class="font-bold text-red-900">儲值金不足，無法送出訂單</div>
-                    <p class="text-[11px] text-red-700 mt-0.5 leading-relaxed">
-                      訂購金額超過目前儲值餘額（差額 <strong id="pay-shortage-amount" class="underline">$0</strong>），系統禁止負值扣款，請先進行預付儲值後再繼續訂購。
-                    </p>
-                  </div>
-                </div>
-                <button 
-                  type="button" 
-                  onclick="openTopupModal()"
-                  class="w-full py-2 px-3 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-xs">
-                  <i data-lucide="wallet" class="w-3.5 h-3.5"></i>
-                  <span>立即前往預付儲值金</span>
-                </button>
-              </div>
-            </div>
-
-            <!-- 前往結帳按鈕 -->
-            <button 
-              id="btn-open-checkout"
-              onclick="openCheckoutModal()"
-              disabled
-              class="w-full py-3 px-4 rounded-xl bg-salon-dark text-white font-bold text-sm hover:bg-zinc-800 disabled:bg-zinc-300 disabled:text-zinc-500 disabled:cursor-not-allowed transition flex items-center justify-center gap-2 shadow-md">
-              <span id="btn-checkout-text">確認訂購單並填寫出貨資訊</span>
-              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <!-- 搜尋切換按鈕 -->
+            <button onclick="toggleSearchBar()" aria-label="搜尋商品" class="p-2.5 rounded-xl bg-brand-sand hover:bg-black hover:text-white text-black transition active:scale-95">
+              <i data-lucide="search" class="w-4 h-4"></i>
             </button>
-          </div>
-        </div>
-      </aside>
-    </div>
-  </main>
-
-  <!-- 預付儲值金加值 Modal -->
-  <div id="topup-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/65 backdrop-blur-xs">
-    <div class="bg-white rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl border border-zinc-200">
-      <div class="bg-salon-dark text-white px-6 py-4 flex items-center justify-between">
-        <h3 class="font-bold text-base flex items-center gap-2">
-          <i data-lucide="wallet" class="w-5 h-5 text-salon-gold"></i>
-          <span>經銷商預付儲值金加值</span>
-        </h3>
-        <button onclick="closeTopupModal()" class="text-zinc-400 hover:text-white">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-      </div>
-
-      <form onsubmit="submitTopup(event)" class="p-6 space-y-5">
-        <!-- 目前餘額提示 -->
-        <div class="flex items-center justify-between px-4 py-3 rounded-xl bg-amber-50/80 border border-salon-gold/40">
-          <span class="text-xs font-semibold text-zinc-700">目前帳戶儲值餘額：</span>
-          <span class="text-base font-extrabold text-salon-goldDark">$<span id="topup-modal-cur-bal">0</span></span>
-        </div>
-
-        <!-- 步驟 1：選擇預付款金額 (5萬 / 10萬 / 20萬 / 30萬 / 50萬) -->
-        <div>
-          <label class="block text-xs font-bold text-zinc-800 mb-2">1. 請選擇預付儲值金額：</label>
-          <div class="grid grid-cols-3 sm:grid-cols-5 gap-2" id="topup-amount-grid">
-            <button type="button" onclick="selectTopupAmount(50000)" data-amt="50000" class="topup-amt-btn py-2.5 px-2 rounded-xl border-2 border-salon-gold bg-amber-50/70 text-zinc-900 font-extrabold text-sm transition text-center">
-              5萬
-              <span class="block text-[10px] font-normal text-zinc-500">$50,000</span>
-            </button>
-            <button type="button" onclick="selectTopupAmount(100000)" data-amt="100000" class="topup-amt-btn py-2.5 px-2 rounded-xl border border-zinc-200 bg-white hover:border-zinc-400 text-zinc-800 font-bold text-sm transition text-center">
-              10萬
-              <span class="block text-[10px] font-normal text-zinc-500">$100,000</span>
-            </button>
-            <button type="button" onclick="selectTopupAmount(200000)" data-amt="200000" class="topup-amt-btn py-2.5 px-2 rounded-xl border border-zinc-200 bg-white hover:border-zinc-400 text-zinc-800 font-bold text-sm transition text-center">
-              20萬
-              <span class="block text-[10px] font-normal text-zinc-500">$200,000</span>
-            </button>
-            <button type="button" onclick="selectTopupAmount(300000)" data-amt="300000" class="topup-amt-btn py-2.5 px-2 rounded-xl border border-zinc-200 bg-white hover:border-zinc-400 text-zinc-800 font-bold text-sm transition text-center">
-              30萬
-              <span class="block text-[10px] font-normal text-zinc-500">$300,000</span>
-            </button>
-            <button type="button" onclick="selectTopupAmount(500000)" data-amt="500000" class="topup-amt-btn py-2.5 px-2 rounded-xl border border-zinc-200 bg-white hover:border-zinc-400 text-zinc-800 font-bold text-sm transition text-center">
-              50萬
-              <span class="block text-[10px] font-normal text-zinc-500">$500,000</span>
+            <!-- 進入 CMS 後台按鈕 -->
+            <button onclick="openAdminEntrance()" class="px-3 py-2 rounded-xl bg-black text-white text-[15px] font-semibold flex items-center gap-1.5 hover:bg-[#E8005F] transition active:scale-95">
+              <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+              <span>後台</span>
             </button>
           </div>
         </div>
 
-        <!-- 步驟 2：選擇付款方式 (信用卡 / ATM 轉帳) -->
-        <div>
-          <label class="block text-xs font-bold text-zinc-800 mb-2">2. 請選擇儲值付款方式：</label>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <label class="flex items-center justify-between p-3 rounded-xl border border-zinc-300 bg-white cursor-pointer hover:border-salon-dark transition">
-              <div class="flex items-center gap-2.5">
-                <input type="radio" name="topup-payment" value="信用卡線上刷卡" checked class="accent-salon-dark w-4 h-4">
-                <div>
-                  <div class="text-xs font-bold text-zinc-900">信用卡線上刷卡</div>
-                  <div class="text-[11px] text-zinc-500">授權完成立即自動入帳</div>
-                </div>
-              </div>
-              <i data-lucide="credit-card" class="w-4 h-4 text-zinc-400"></i>
-            </label>
-
-            <label class="flex items-center justify-between p-3 rounded-xl border border-zinc-300 bg-white cursor-pointer hover:border-salon-dark transition">
-              <div class="flex items-center gap-2.5">
-                <input type="radio" name="topup-payment" value="ATM 虛擬帳號轉帳" class="accent-salon-dark w-4 h-4">
-                <div>
-                  <div class="text-xs font-bold text-zinc-900">ATM 虛擬帳號轉帳</div>
-                  <div class="text-[11px] text-zinc-500">配發專屬帳號即時對帳</div>
-                </div>
-              </div>
-              <i data-lucide="landmark" class="w-4 h-4 text-zinc-400"></i>
-            </label>
-          </div>
-        </div>
-
-        <!-- 加值後試算 -->
-        <div class="p-3.5 rounded-xl bg-zinc-50 border border-zinc-200 text-xs space-y-1.5">
-          <div class="flex justify-between text-zinc-600">
-            <span>本次預付儲值金額：</span>
-            <span class="font-bold text-zinc-900">+$<span id="topup-selected-display">50,000</span></span>
-          </div>
-          <div class="flex justify-between pt-1.5 border-t border-zinc-200 text-sm">
-            <span class="font-bold text-zinc-800">儲值後帳戶總餘額：</span>
-            <span class="font-extrabold text-emerald-700">$<span id="topup-after-display">100,000</span></span>
-          </div>
-        </div>
-
-        <div class="pt-2 flex items-center justify-end gap-3">
-          <button type="button" onclick="closeTopupModal()" class="px-4 py-2.5 rounded-xl text-sm font-medium text-zinc-600 hover:bg-zinc-100 transition">
-            取消
-          </button>
-          <button type="submit" class="px-6 py-2.5 rounded-xl text-sm font-bold bg-salon-gold text-salon-dark hover:bg-salon-goldLight transition shadow">
-            確認儲值並立即入帳
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- 140色染膏多色號選購 Modal -->
-  <div id="color-picker-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-2 sm:p-4 bg-black/70 backdrop-blur-xs">
-    <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[92vh] flex flex-col overflow-hidden shadow-2xl border border-zinc-200">
-      <!-- 彈窗頂部標題列 -->
-      <div class="bg-salon-dark text-white px-5 py-4 flex items-center justify-between shrink-0">
-        <div class="flex items-center gap-3 min-w-0">
-          <div class="w-9 h-9 rounded-lg bg-salon-gold/20 border border-salon-gold/40 flex items-center justify-center shrink-0">
-            <i data-lucide="palette" class="w-5 h-5 text-salon-gold"></i>
-          </div>
-          <div class="min-w-0">
-            <div class="flex items-center gap-2">
-              <span class="text-[11px] font-mono bg-zinc-800 text-salon-goldLight px-2 py-0.5 rounded">CL-401</span>
-              <span class="text-xs text-zinc-400">全系列共 140 色可自由混搭</span>
-            </div>
-            <h3 id="cp-product-title" class="font-bold text-sm sm:text-base truncate mt-0.5">微晶霧感低氨永久性染膏 (100g/支)</h3>
-          </div>
-        </div>
-        <button type="button" onclick="closeColorPickerModal()" class="text-zinc-400 hover:text-white p-1.5 rounded-lg hover:bg-zinc-800 transition">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-      </div>
-
-      <!-- 搜尋與色系篩選工具列 -->
-      <div class="bg-zinc-50 border-b border-zinc-200 px-4 sm:px-5 py-3 space-y-2.5 shrink-0">
-        <div class="flex flex-col sm:flex-row gap-2.5 justify-between">
-          <!-- 色號快速搜尋框 -->
-          <div class="relative flex-1 max-w-md">
-            <i data-lucide="search" class="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+        <!-- 可收合搜尋列 -->
+        <div id="search-bar-container" class="hidden px-3.5 pb-2.5">
+          <div class="relative flex items-center">
+            <i data-lucide="search" class="w-4 h-4 text-brand-muted absolute left-3"></i>
             <input 
               type="text" 
-              id="cp-search-input"
-              oninput="handleColorSearch(this.value)"
-              placeholder="輸入色號或名稱快速定位 (例如：6/11、奶茶、亞麻、0/00)..." 
-              class="w-full bg-white text-xs sm:text-sm text-zinc-900 placeholder-zinc-400 pl-9 pr-3 py-2 rounded-lg border border-zinc-300 focus:outline-none focus:border-salon-gold"
+              id="store-search-input" 
+              oninput="handleSearchInput(this.value)"
+              placeholder="搜尋髮品名稱、容量或簡述..." 
+              class="w-full pl-9 pr-9 py-2 bg-white border border-black/20 rounded-xl text-[15px] focus:outline-none focus:border-[#E8005F] transition"
+            />
+            <button onclick="clearSearch()" id="clear-search-btn" class="hidden absolute right-2.5 p-1 text-brand-muted hover:text-black">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- 第一層分類 Tab（主分類） -->
+        <nav aria-label="第一層商品分類" class="border-t border-black/10">
+          <div id="cat-level-1-tabs" class="flex items-center gap-1.5 px-3 py-2 overflow-x-auto no-scrollbar">
+            <!-- 動態渲染第一層 Tabs -->
+          </div>
+        </nav>
+
+        <!-- 第二層分類 Tab（子分類，動態顯示） -->
+        <nav id="cat-level-2-wrapper" aria-label="第二層商品分類" class="hidden border-t border-black/5 bg-white/80">
+          <div id="cat-level-2-tabs" class="flex items-center gap-1.5 px-3 py-1.5 overflow-x-auto no-scrollbar">
+            <!-- 動態渲染第二層 Tabs -->
+          </div>
+        </nav>
+
+        <!-- 第三層分類 Tab（細分類，動態顯示） -->
+        <nav id="cat-level-3-wrapper" aria-label="第三層商品分類" class="hidden border-t border-black/5 bg-brand-sand/70">
+          <div id="cat-level-3-tabs" class="flex items-center gap-1.5 px-3 py-1.5 overflow-x-auto no-scrollbar">
+            <!-- 動態渲染第三層 Tabs -->
+          </div>
+        </nav>
+      </header>
+
+      <!-- 當前分類路徑與商品數量提示 -->
+      <div class="px-3.5 pt-3 pb-2 flex items-center justify-between text-[15px] text-brand-muted">
+        <div id="active-breadcrumb" class="truncate pr-2 font-semibold text-black flex items-center gap-1.5">
+          <span class="w-1.5 h-4 rounded-full avant-gradient inline-block shrink-0"></span>
+          <span>全部商品</span>
+        </div>
+        <div id="product-count-label" class="shrink-0 font-medium text-black/70">
+          共 0 件
+        </div>
+      </div>
+
+      <!-- 商品列表區塊（手機嚴格 3 欄 grid-cols-3，純淨白底讓商品成為絕對主角） -->
+      <main class="px-2.5 flex-1">
+        <div id="product-grid" class="grid grid-cols-3 gap-1.5">
+          <!-- 動態渲染商品卡片 -->
+        </div>
+
+        <!-- 空狀態提示 -->
+        <div id="empty-products-state" class="hidden py-16 px-6 text-center">
+          <div class="w-12 h-12 rounded-2xl bg-black text-white mx-auto flex items-center justify-center mb-3">
+            <i data-lucide="package-open" class="w-6 h-6"></i>
+          </div>
+          <p class="text-[16px] font-bold text-black">此分類目前尚無商品</p>
+          <p class="text-[15px] text-brand-muted mt-1">請切換其他分類或前往後台上架新髮品</p>
+          <button onclick="resetStoreFilters()" class="mt-4 px-4 py-2 rounded-xl bg-black text-white text-[15px] font-semibold hover:bg-[#E8005F] transition">
+            檢視全部商品
+          </button>
+        </div>
+      </main>
+
+      <!-- 前台底部懸浮「立即訂購」列（Sticky Bottom Bar） -->
+      <div class="fixed bottom-0 left-0 right-0 z-30 pointer-events-none">
+        <div class="max-w-md mx-auto px-4 py-3 liquid-glass border-t border-black/10 pointer-events-auto shadow-[0_-6px_24px_rgba(0,0,0,0.06)]">
+          <button 
+            onclick="triggerOrderAction()" 
+            id="storefront-order-btn"
+            class="w-full py-3 px-5 rounded-2xl avant-gradient hover:opacity-95 text-white font-bold text-[16px] flex items-center justify-center gap-2 shadow-md transition active:scale-[0.98]"
+          >
+            <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+            <span id="storefront-order-btn-text">立即訂購</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- ==================== 2. CMS 登入驗證畫面 ==================== -->
+    <div id="cms-login-view" class="hidden min-h-screen flex flex-col justify-between p-5 bg-brand-bg">
+      <div>
+        <button onclick="switchView('storefront')" class="inline-flex items-center gap-1.5 text-[15px] font-semibold text-black hover:text-[#E8005F] py-2 transition">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          <span>返回線上型錄</span>
+        </button>
+      </div>
+
+      <div class="bg-white rounded-3xl p-6 shadow-sm border border-black/10 my-auto relative overflow-hidden">
+        <div class="absolute top-0 left-0 right-0 h-1.5 avant-gradient"></div>
+        <div class="w-12 h-12 rounded-2xl bg-black text-white flex items-center justify-center mb-4">
+          <i data-lucide="lock" class="w-5 h-5"></i>
+        </div>
+        <h2 class="text-[20px] font-bold text-black">CMS 管理後台登入</h2>
+        <p class="text-[15px] text-brand-muted mt-1">請輸入管理員帳號與密碼以管理商品與分類</p>
+
+        <form onsubmit="handleAdminLogin(event)" class="mt-6 space-y-4">
+          <div>
+            <label for="login-username" class="block text-[15px] font-semibold text-black mb-1.5">管理員帳號</label>
+            <input 
+              type="text" 
+              id="login-username" 
+              required
+              autocomplete="username"
+              placeholder="請輸入帳號" 
+              class="w-full px-3.5 py-2.5 rounded-xl bg-brand-bg border border-black/15 text-[15px] focus:outline-none focus:border-[#E8005F] focus:bg-white transition"
             />
           </div>
-          <!-- 只顯示已選色號開關 & 清空本頁數量 -->
-          <div class="flex items-center gap-2">
-            <button 
-              type="button" 
-              id="cp-only-selected-btn"
-              onclick="toggleOnlySelectedColors()"
-              class="px-3 py-2 rounded-lg border border-zinc-300 bg-white text-xs font-semibold text-zinc-700 hover:bg-zinc-100 transition flex items-center gap-1.5">
-              <i data-lucide="filter" class="w-3.5 h-3.5 text-salon-goldDark"></i>
-              <span>僅檢視已填數量 (<span id="cp-selected-type-count">0</span>色)</span>
-            </button>
-            <button 
-              type="button" 
-              onclick="clearColorDrafts()"
-              class="px-2.5 py-2 rounded-lg text-xs text-zinc-500 hover:text-red-600 hover:bg-red-50 transition">
-              歸零重設
-            </button>
-          </div>
-        </div>
 
-        <!-- 色系分類分頁 (140色分組) -->
-        <div id="cp-group-tabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-          <!-- 由 JS 動態生成 7 大色系分頁 -->
-        </div>
-      </div>
-
-      <!-- 140 色色號矩陣列表 (可捲動) -->
-      <div id="cp-grid-container" class="flex-1 overflow-y-auto p-4 sm:p-5 bg-zinc-100/60">
-        <div id="cp-swatches-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">
-          <!-- 由 JS 動態生成色票卡片與數量輸入框 -->
-        </div>
-      </div>
-
-      <!-- 底部即時統計與整批加入購物車列 -->
-      <div class="bg-white border-t border-zinc-200 px-4 sm:px-6 py-3.5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 shrink-0 shadow-[0_-4px_12px_rgba(0,0,0,0.04)]">
-        <div class="flex items-center justify-between sm:justify-start gap-4 text-xs sm:text-sm">
           <div>
-            <span class="text-zinc-500">已挑選：</span>
-            <strong class="text-zinc-900 font-extrabold"><span id="cp-summary-colors">0</span> 個色號</strong>
-            <span class="text-zinc-400 mx-1">/</span>
-            <strong class="text-salon-goldDark font-extrabold">共 <span id="cp-summary-qty">0</span> 支</strong>
+            <label for="login-password" class="block text-[15px] font-semibold text-black mb-1.5">管理員密碼</label>
+            <input 
+              type="password" 
+              id="login-password" 
+              required
+              autocomplete="current-password"
+              placeholder="請輸入密碼" 
+              class="w-full px-3.5 py-2.5 rounded-xl bg-brand-bg border border-black/15 text-[15px] focus:outline-none focus:border-[#E8005F] focus:bg-white transition"
+            />
           </div>
-          <div class="border-l border-zinc-200 pl-4">
-            <span class="text-zinc-500">儲值優惠小計：</span>
-            <strong class="text-base sm:text-lg font-extrabold text-zinc-900">$<span id="cp-summary-subtotal">0</span></strong>
+
+          <p id="login-error-msg" class="hidden text-[15px] font-medium text-[#E8005F] bg-[#E8005F]/10 px-3 py-2 rounded-xl border border-[#E8005F]/30">
+            帳號或密碼錯誤，請重新輸入。
+          </p>
+
+          <button type="submit" class="w-full py-3 rounded-2xl avant-gradient text-white font-bold text-[16px] hover:opacity-95 transition shadow-sm active:scale-[0.98]">
+            登入管理後台
+          </button>
+        </form>
+      </div>
+
+      <p class="text-center text-[15px] font-medium text-brand-muted">WAJASS Catalog CMS</p>
+    </div>
+
+
+    <!-- ==================== 3. CMS 管理後台主介面 ==================== -->
+    <div id="cms-dashboard-view" class="hidden min-h-screen flex flex-col bg-brand-bg pb-10">
+      
+      <!-- 後台 Sticky Header -->
+      <header class="sticky top-0 z-30 liquid-glass border-b border-black/10">
+        <div class="h-[3px] w-full avant-gradient-bar"></div>
+        <div class="px-4 py-3 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <span class="text-[15px] font-bold tracking-wider text-[#E8005F] block leading-none mb-1">WAJASS CMS</span>
+            <h2 class="text-[17px] font-bold text-black leading-tight truncate">威傑士髮品型錄後台</h2>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="switchView('storefront')" class="px-3 py-1.5 rounded-xl bg-white border border-black/20 text-[15px] font-semibold text-black hover:border-black flex items-center gap-1">
+              <i data-lucide="eye" class="w-4 h-4"></i>
+              <span>前台</span>
+            </button>
+            <button onclick="handleAdminLogout()" class="px-3 py-1.5 rounded-xl bg-black text-[15px] font-semibold text-white hover:bg-[#E8005F] transition flex items-center gap-1">
+              <i data-lucide="log-out" class="w-4 h-4"></i>
+              <span>登出</span>
+            </button>
           </div>
         </div>
 
-        <div class="flex items-center gap-2.5">
-          <button type="button" onclick="closeColorPickerModal()" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-zinc-600 hover:bg-zinc-100 transition">
+        <!-- 後台三大管理分頁 Tabs -->
+        <div class="px-4 pb-3">
+          <div class="grid grid-cols-3 gap-1 p-1 bg-black rounded-2xl">
+            <button onclick="switchCmsTab('products')" id="cms-tab-btn-products" class="py-2 px-2 rounded-xl text-[15px] font-bold transition bg-white text-black">
+              商品管理
+            </button>
+            <button onclick="switchCmsTab('categories')" id="cms-tab-btn-categories" class="py-2 px-2 rounded-xl text-[15px] font-bold transition text-white/75 hover:text-white">
+              三層分類
+            </button>
+            <button onclick="switchCmsTab('settings')" id="cms-tab-btn-settings" class="py-2 px-2 rounded-xl text-[15px] font-bold transition text-white/75 hover:text-white">
+              訂購設定
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Tab 1：商品管理 -->
+      <section id="cms-panel-products" class="p-4 space-y-3.5">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h3 class="text-[16px] font-bold text-black">已上架商品列表</h3>
+            <p id="cms-product-total" class="text-[15px] text-brand-muted">顯示 0 件商品</p>
+          </div>
+          <button onclick="openProductFormModal()" class="px-3.5 py-2 rounded-xl avant-gradient text-white text-[15px] font-bold flex items-center gap-1.5 shadow-xs hover:opacity-95 active:scale-95 shrink-0">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>新增商品</span>
+          </button>
+        </div>
+
+        <!-- CMS 商品篩選與搜尋區塊 -->
+        <div class="bg-white rounded-2xl p-3 border border-black/10 space-y-2.5">
+          <!-- 關鍵字搜尋框 -->
+          <div class="relative flex items-center">
+            <i data-lucide="search" class="w-4 h-4 text-brand-muted absolute left-3"></i>
+            <input 
+              type="text" 
+              id="cms-product-search" 
+              oninput="onCmsProductFilterChange()"
+              placeholder="搜尋名稱、ml規格或簡述..." 
+              class="w-full pl-9 pr-9 py-2 rounded-xl bg-brand-bg border border-black/15 text-[15px] focus:outline-none focus:border-[#E8005F] focus:bg-white transition"
+            />
+            <button 
+              type="button" 
+              id="cms-clear-search-btn" 
+              onclick="clearCmsProductSearch()" 
+              class="hidden absolute right-2.5 p-1 text-brand-muted hover:text-black"
+              title="清除搜尋文字"
+            >
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <!-- 三層連動分類篩選下拉選單 -->
+          <div class="grid grid-cols-1 gap-2">
+            <select 
+              id="cms-filter-cat-1" 
+              onchange="onCmsFilterCat1Change()" 
+              class="w-full px-3 py-2 rounded-xl bg-brand-bg border border-black/15 text-[15px] font-medium text-black focus:outline-none focus:border-[#E8005F]"
+            >
+              <option value="ALL">全部主分類</option>
+            </select>
+            <div class="grid grid-cols-2 gap-2">
+              <select 
+                id="cms-filter-cat-2" 
+                onchange="onCmsFilterCat2Change()" 
+                class="w-full px-2.5 py-2 rounded-xl bg-brand-bg border border-black/15 text-[15px] font-medium text-black focus:outline-none focus:border-[#E8005F]"
+              >
+                <option value="ALL">全部子分類</option>
+              </select>
+              <select 
+                id="cms-filter-cat-3" 
+                onchange="onCmsProductFilterChange()" 
+                class="w-full px-2.5 py-2 rounded-xl bg-brand-bg border border-black/15 text-[15px] font-medium text-black focus:outline-none focus:border-[#E8005F]"
+              >
+                <option value="ALL">全部細分類</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- 篩選狀態與重設按鈕 -->
+          <div id="cms-filter-status-bar" class="hidden pt-2 border-t border-black/10 flex items-center justify-between text-[15px]">
+            <span id="cms-filter-summary" class="text-brand-muted truncate pr-2">篩選條件啟用中</span>
+            <button type="button" onclick="resetCmsProductFilters()" class="text-[#E8005F] font-bold hover:underline shrink-0">
+              清除篩選
+            </button>
+          </div>
+        </div>
+
+        <!-- 後台商品清單 -->
+        <div id="cms-product-list" class="space-y-2.5">
+          <!-- 動態渲染後台商品項目 -->
+        </div>
+      </section>
+
+      <!-- Tab 2：三層分類管理 -->
+      <section id="cms-panel-categories" class="hidden p-4 space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h3 class="text-[16px] font-bold text-black">三層分類架構管理</h3>
+            <p class="text-[15px] text-brand-muted">按住 <span class="font-mono font-bold text-black">⋮⋮</span> 可上下拖拉調整順序</p>
+          </div>
+          <button onclick="openCategoryModal('add', null, 1)" class="px-3.5 py-2 rounded-xl avant-gradient text-white text-[15px] font-bold flex items-center gap-1.5 shadow-xs hover:opacity-95 active:scale-95 shrink-0">
+            <i data-lucide="folder-plus" class="w-4 h-4"></i>
+            <span>新增主類</span>
+          </button>
+        </div>
+
+        <!-- 分類樹狀列表 -->
+        <div id="cms-category-tree" class="space-y-3">
+          <!-- 動態渲染三層樹狀分類 -->
+        </div>
+      </section>
+
+      <!-- Tab 3：訂購按鈕設定 -->
+      <section id="cms-panel-settings" class="hidden p-4 space-y-4">
+        <div class="bg-white rounded-2xl p-4 border border-black/10 space-y-4">
+          <div>
+            <h3 class="text-[16px] font-bold text-black">前台「立即訂購」按鈕設定</h3>
+            <p class="text-[15px] text-brand-muted mt-0.5">設定瀏覽商品頁下方與詳情視窗中的訂購按鈕文字與跳轉網址</p>
+          </div>
+
+          <div>
+            <label for="setting-btn-text" class="block text-[15px] font-semibold text-black mb-1.5">按鈕顯示文字</label>
+            <input 
+              type="text" 
+              id="setting-btn-text" 
+              placeholder="例如：立即訂購 / 加入官方 LINE 訂購" 
+              class="w-full px-3.5 py-2.5 rounded-xl bg-brand-bg border border-black/15 text-[15px] focus:outline-none focus:border-[#E8005F] focus:bg-white"
+            />
+          </div>
+
+          <div>
+            <label for="setting-order-url" class="block text-[15px] font-semibold text-black mb-1.5">訂購目標連結（URL）</label>
+            <input 
+              type="url" 
+              id="setting-order-url" 
+              placeholder="https://line.me/R/ti/p/@yourshop" 
+              class="w-full px-3.5 py-2.5 rounded-xl bg-brand-bg border border-black/15 text-[15px] focus:outline-none focus:border-[#E8005F] focus:bg-white"
+            />
+            <p class="text-[15px] text-brand-muted mt-1.5">可填寫 LINE 官方帳號連結、訂購表單或結帳頁面網址。</p>
+          </div>
+
+          <button onclick="saveOrderSettings()" class="w-full py-3 rounded-xl avant-gradient text-white text-[16px] font-bold hover:opacity-95 transition active:scale-[0.98]">
+            儲存訂購設定
+          </button>
+        </div>
+
+        <!-- 系統資料重置區 -->
+        <div class="bg-white rounded-2xl p-4 border border-black/10 space-y-3">
+          <h4 class="text-[16px] font-bold text-black">資料重置與還原</h4>
+          <p class="text-[15px] text-brand-muted">若測試過程中修改了分類或商品，可隨時一鍵還原為系統預設的髮品範例資料。</p>
+          <button onclick="requestResetDemoData()" class="w-full py-2.5 rounded-xl bg-black hover:bg-[#FF8622] text-white text-[15px] font-semibold transition">
+            重置為預設範例資料
+          </button>
+        </div>
+      </section>
+    </div>
+
+
+    <!-- ==================== 4. 商品詳情彈窗（Bottom Sheet） ==================== -->
+    <div id="product-detail-modal" class="hidden fixed inset-0 z-50 flex items-end justify-center bg-black/60 backdrop-blur-xs">
+      <div class="w-full max-w-md bg-white rounded-t-3xl max-h-[90vh] flex flex-col overflow-hidden animate-slide-up shadow-2xl">
+        <div class="h-1 w-full avant-gradient-bar shrink-0"></div>
+        <!-- 頂部標題與關閉鈕 -->
+        <div class="px-4 py-3 border-b border-black/10 flex items-center justify-between shrink-0">
+          <span class="text-[15px] font-bold text-black">商品詳細規格</span>
+          <button onclick="closeProductDetailModal()" class="p-2 rounded-full bg-brand-sand text-black hover:bg-black hover:text-white transition">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <!-- 可捲動內容區 -->
+        <div class="overflow-y-auto p-4 space-y-4">
+          <!-- 1:1 比例商品大圖 -->
+          <div class="w-full aspect-square rounded-2xl overflow-hidden bg-white border border-black/10">
+            <img id="detail-img" src="" alt="商品圖片" class="w-full h-full object-cover" />
+          </div>
+
+          <!-- 分類麵包屑 -->
+          <div id="detail-breadcrumb" class="inline-flex flex-wrap items-center gap-1 px-3 py-1 rounded-lg bg-brand-sand text-[15px] font-semibold text-black">
+          </div>
+
+          <!-- 商品名稱 -->
+          <div>
+            <h3 id="detail-name" class="text-[19px] font-bold text-black leading-snug"></h3>
+          </div>
+
+          <!-- 規格選項（可點擊切換） -->
+          <div>
+            <p class="text-[15px] font-semibold text-brand-muted mb-2">可選容量 / 規格</p>
+            <div id="detail-specs" class="flex flex-wrap gap-2">
+              <!-- 動態渲染規格標籤 -->
+            </div>
+          </div>
+
+          <!-- 完整商品簡述 -->
+          <div class="pt-3 border-t border-black/10">
+            <p class="text-[15px] font-semibold text-brand-muted mb-1.5">產品特色與簡述</p>
+            <p id="detail-desc" class="text-[15px] text-black leading-relaxed whitespace-pre-line"></p>
+          </div>
+        </div>
+
+        <!-- 底部立即訂購按鈕 -->
+        <div class="p-4 border-t border-black/10 bg-white shrink-0">
+          <button onclick="triggerOrderAction()" class="w-full py-3 px-5 rounded-2xl avant-gradient hover:opacity-95 text-white font-bold text-[16px] flex items-center justify-center gap-2 shadow-md transition active:scale-[0.98]">
+            <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+            <span id="detail-order-btn-text">立即訂購</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- ==================== 5. CMS 新增 / 編輯商品彈窗 ==================== -->
+    <div id="product-form-modal" class="hidden fixed inset-0 z-50 flex items-end justify-center bg-black/60 backdrop-blur-xs">
+      <div class="w-full max-w-md bg-white rounded-t-3xl max-h-[92vh] flex flex-col overflow-hidden animate-slide-up shadow-2xl">
+        <div class="h-1 w-full avant-gradient-bar shrink-0"></div>
+        <div class="px-4 py-3.5 border-b border-black/10 flex items-center justify-between shrink-0">
+          <h3 id="product-form-title" class="text-[17px] font-bold text-black">新增商品</h3>
+          <button onclick="closeProductFormModal()" class="p-2 rounded-full bg-brand-sand text-black hover:bg-black hover:text-white transition">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <form id="product-form" onsubmit="handleSaveProduct(event)" class="overflow-y-auto p-4 space-y-4">
+          <input type="hidden" id="form-product-id" />
+
+          <!-- 商品圖片設定區（1:1 預覽 + 上傳 / URL / 內建圖庫） -->
+          <div>
+            <label class="block text-[15px] font-bold text-black mb-1.5">商品主圖（1:1 正方形比例）</label>
+            <div class="flex items-start gap-3">
+              <div class="w-24 h-24 aspect-square rounded-2xl overflow-hidden bg-brand-sand border border-black/15 shrink-0">
+                <img id="form-img-preview" src="" alt="圖片預覽" class="w-full h-full object-cover" />
+              </div>
+              <div class="flex-1 space-y-2">
+                <!-- 本機上傳圖片 -->
+                <label class="w-full py-2 px-3 rounded-xl bg-black hover:bg-[#E8005F] text-[15px] font-semibold text-white flex items-center justify-center gap-1.5 cursor-pointer transition">
+                  <i data-lucide="upload" class="w-4 h-4"></i>
+                  <span>上傳本機圖片</span>
+                  <input type="file" accept="image/*" onchange="handleImageFileUpload(event)" class="hidden" />
+                </label>
+                <!-- 圖片網址輸入 -->
+                <input 
+                  type="text" 
+                  id="form-img-url" 
+                  oninput="updateFormImgPreview(this.value)"
+                  placeholder="或貼上圖片網址 (https://...)" 
+                  class="w-full px-3 py-2 rounded-xl bg-brand-bg border border-black/15 text-[15px] focus:outline-none focus:border-[#E8005F] focus:bg-white"
+                />
+              </div>
+            </div>
+            <!-- 內建預設髮品圖片快速選取 -->
+            <div class="mt-2">
+              <p class="text-[15px] text-brand-muted mb-1.5">或點選內建沙龍髮品示意圖：</p>
+              <div id="preset-gallery" class="grid grid-cols-5 gap-2"></div>
+            </div>
+          </div>
+
+          <!-- 商品名稱 -->
+          <div>
+            <label for="form-product-name" class="block text-[15px] font-bold text-black mb-1">商品名稱 <span class="text-[#E8005F]">*</span></label>
+            <input 
+              type="text" 
+              id="form-product-name" 
+              required
+              placeholder="例如：白茶胺基酸豐盈洗髮露" 
+              class="w-full px-3.5 py-2.5 rounded-xl bg-brand-bg border border-black/15 text-[15px] focus:outline-none focus:border-[#E8005F] focus:bg-white"
+            />
+          </div>
+
+          <!-- 所屬分類（Select Multiple Dropdown 多選下拉選單） -->
+          <div class="space-y-2 bg-brand-bg p-3 rounded-2xl border border-black/10 relative" id="form-multi-cat-wrapper">
+            <div class="flex items-center justify-between gap-2">
+              <label class="block text-[15px] font-bold text-black">所屬商品分類（多選下拉選單） <span class="text-[#E8005F]">*</span></label>
+              <span id="form-multi-cat-count" class="text-[15px] font-bold text-[#E8005F]">已選 0 項</span>
+            </div>
+
+            <!-- Multiple Select Dropdown 觸發框 -->
+            <button 
+              type="button" 
+              id="form-multi-cat-trigger"
+              onclick="toggleMultiCatDropdown(event)"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-black/20 hover:border-[#E8005F] text-left flex items-center justify-between gap-2 transition focus:outline-none focus:border-[#E8005F]"
+            >
+              <span id="form-multi-cat-placeholder" class="text-[15px] font-medium text-brand-muted truncate">
+                請點選並勾選所屬分類（可複選）...
+              </span>
+              <i data-lucide="chevron-down" id="form-multi-cat-arrow" class="w-4 h-4 text-black shrink-0 transition-transform duration-200"></i>
+            </button>
+
+            <!-- Multiple Select Dropdown 展開面板（支援搜尋與多選勾選） -->
+            <div 
+              id="form-multi-cat-dropdown" 
+              class="hidden mt-1.5 bg-white rounded-2xl border border-black/20 shadow-xl overflow-hidden z-20"
+            >
+              <!-- 下拉選單內快速過濾框 -->
+              <div class="p-2 border-b border-black/10 bg-brand-bg flex items-center gap-2">
+                <i data-lucide="search" class="w-4 h-4 text-brand-muted shrink-0 ml-1"></i>
+                <input 
+                  type="text" 
+                  id="form-multi-cat-search" 
+                  oninput="renderMultiCatDropdownOptions(this.value)"
+                  placeholder="快速篩選分類名稱..." 
+                  class="w-full bg-transparent text-[15px] text-black focus:outline-none"
+                />
+                <button 
+                  type="button" 
+                  onclick="toggleMultiCatDropdown(event)" 
+                  class="px-2.5 py-1 rounded-lg bg-black text-white text-[15px] font-semibold shrink-0"
+                >
+                  完成
+                </button>
+              </div>
+
+              <!-- 可多選的三層分類選項清單 -->
+              <div id="form-multi-cat-options" class="max-h-56 overflow-y-auto divide-y divide-black/5 p-1">
+                <!-- 動態渲染三層可勾選項目 -->
+              </div>
+            </div>
+
+            <!-- 已勾選的所屬分類標籤列表 -->
+            <div id="form-selected-categories-list" class="flex flex-wrap gap-1.5 pt-1 min-h-[28px]">
+              <!-- 動態渲染已選分類標籤 -->
+            </div>
+          </div>
+
+          <!-- 規格（ml數/容量，支援自行新增多個） -->
+          <div>
+            <label class="block text-[15px] font-bold text-black mb-1">商品規格 / ml 數（可新增多個） <span class="text-[#E8005F]">*</span></label>
+            <div class="flex gap-2">
+              <input 
+                type="text" 
+                id="form-spec-input" 
+                onkeydown="if(event.key==='Enter'){event.preventDefault(); addFormSpec();}"
+                placeholder="如：300ml 或 1000ml" 
+                class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-brand-bg border border-black/15 text-[15px] focus:outline-none focus:border-[#E8005F] focus:bg-white"
+              />
+              <button type="button" onclick="addFormSpec()" class="px-3.5 py-2 rounded-xl bg-black hover:bg-[#FF8622] text-[15px] font-semibold text-white shrink-0 transition">
+                + 新增
+              </button>
+            </div>
+            <!-- 已新增的規格標籤列表 -->
+            <div id="form-specs-list" class="flex flex-wrap gap-1.5 mt-2 min-h-[32px]">
+              <!-- 動態渲染規格標籤 -->
+            </div>
+          </div>
+
+          <!-- 簡述文字 -->
+          <div>
+            <label for="form-product-desc" class="block text-[15px] font-bold text-black mb-1">商品簡述文字</label>
+            <textarea 
+              id="form-product-desc" 
+              rows="3" 
+              placeholder="請輸入產品主要成分、適用髮質與使用效果..." 
+              class="w-full px-3.5 py-2.5 rounded-xl bg-brand-bg border border-black/15 text-[15px] focus:outline-none focus:border-[#E8005F] focus:bg-white"
+            ></textarea>
+          </div>
+
+          <div class="pt-2 flex gap-2">
+            <button type="button" onclick="closeProductFormModal()" class="flex-1 py-3 rounded-2xl bg-brand-sand text-black text-[15px] font-bold">
+              取消
+            </button>
+            <button type="submit" class="flex-1 py-3 rounded-2xl avant-gradient text-white text-[15px] font-bold shadow-sm hover:opacity-95">
+              儲存商品
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+
+    <!-- ==================== 6. CMS 新增 / 編輯分類彈窗 ==================== -->
+    <div id="category-form-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
+      <div class="w-full max-w-sm bg-white rounded-3xl p-5 shadow-2xl space-y-4 relative overflow-hidden">
+        <div class="absolute top-0 left-0 right-0 h-1 avant-gradient-bar"></div>
+        <div class="flex items-center justify-between">
+          <h3 id="cat-modal-title" class="text-[17px] font-bold text-black">新增分類</h3>
+          <button onclick="closeCategoryModal()" class="p-1.5 rounded-full bg-brand-sand text-black hover:bg-black hover:text-white transition">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <form onsubmit="handleSaveCategory(event)" class="space-y-4">
+          <input type="hidden" id="cat-modal-mode" />
+          <input type="hidden" id="cat-modal-id" />
+          <input type="hidden" id="cat-modal-parent-id" />
+          <input type="hidden" id="cat-modal-level" />
+
+          <div id="cat-modal-parent-info" class="hidden text-[15px] bg-brand-bg px-3 py-2 rounded-xl text-black font-medium border border-black/10">
+          </div>
+
+          <div>
+            <label for="cat-modal-name" class="block text-[15px] font-bold text-black mb-1.5">分類名稱</label>
+            <input 
+              type="text" 
+              id="cat-modal-name" 
+              required
+              placeholder="請輸入分類名稱" 
+              class="w-full px-3.5 py-2.5 rounded-xl bg-brand-bg border border-black/15 text-[15px] focus:outline-none focus:border-[#E8005F] focus:bg-white"
+            />
+          </div>
+
+          <div class="flex gap-2">
+            <button type="button" onclick="closeCategoryModal()" class="flex-1 py-2.5 rounded-xl bg-brand-sand text-[15px] font-bold text-black">
+              取消
+            </button>
+            <button type="submit" class="flex-1 py-2.5 rounded-xl avant-gradient text-[15px] font-bold text-white">
+              確認儲存
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+
+    <!-- ==================== 7. 自訂確認對話框（取代 confirm()） ==================== -->
+    <div id="confirm-dialog" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
+      <div class="w-full max-w-xs bg-white rounded-3xl p-5 shadow-2xl space-y-4 text-center">
+        <div class="w-12 h-12 rounded-2xl bg-[#FF8622]/15 text-[#FF8622] mx-auto flex items-center justify-center">
+          <i data-lucide="alert-circle" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <h4 id="confirm-dialog-title" class="text-[17px] font-bold text-black">確認操作</h4>
+          <p id="confirm-dialog-msg" class="text-[15px] text-brand-muted mt-1.5 leading-relaxed"></p>
+        </div>
+        <div class="flex gap-2 pt-1">
+          <button onclick="closeConfirmDialog()" class="flex-1 py-2.5 rounded-xl bg-brand-sand text-[15px] font-bold text-black">
             取消
           </button>
-          <button 
-            type="button" 
-            id="cp-add-cart-btn"
-            onclick="confirmAddColorsToCart()"
-            disabled
-            class="flex-1 sm:flex-initial px-6 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-salon-dark text-white hover:bg-zinc-800 disabled:bg-zinc-300 disabled:text-zinc-500 disabled:cursor-not-allowed transition flex items-center justify-center gap-2 shadow">
-            <i data-lucide="shopping-bag" class="w-4 h-4 text-salon-gold"></i>
-            <span>將所選色號整批加入訂購單</span>
+          <button id="confirm-dialog-ok-btn" class="flex-1 py-2.5 rounded-xl bg-[#E8005F] text-[15px] font-bold text-white">
+            確定執行
           </button>
         </div>
       </div>
     </div>
-  </div>
 
-  <!-- 結帳資訊填寫 Modal -->
-  <div id="checkout-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-    <div class="bg-white rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl border border-zinc-200 animate-fadeIn">
-      <div class="bg-salon-dark text-white px-6 py-4 flex items-center justify-between">
-        <h3 class="font-bold text-base flex items-center gap-2">
-          <i data-lucide="truck" class="w-5 h-5 text-salon-gold"></i>
-          <span>填寫沙龍配送與發票資訊</span>
-        </h3>
-        <button onclick="closeCheckoutModal()" class="text-zinc-400 hover:text-white">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-      </div>
 
-      <form onsubmit="submitOrder(event)" class="p-6 space-y-4">
-        <!-- 結帳金額摘要提示 -->
-        <div id="modal-order-summary" class="p-3.5 rounded-xl bg-zinc-50 border border-zinc-200 text-xs space-y-1">
-          <!-- 由 JS 填入 -->
+    <!-- ==================== 8. 訂購跳轉確認 / 訊息提示 Toast ==================== -->
+    <div id="order-redirect-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
+      <div class="w-full max-w-xs bg-white rounded-3xl p-5 shadow-2xl space-y-4 text-center">
+        <div class="w-12 h-12 rounded-2xl avant-gradient text-white mx-auto flex items-center justify-center">
+          <i data-lucide="external-link" class="w-5 h-5"></i>
         </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-          <div>
-            <label class="block text-xs font-semibold text-zinc-700 mb-1">沙龍店名 / 公司名稱 *</label>
-            <input type="text" id="input-salon-name" value="米蘭時尚沙龍" oninput="updateMerchantTitle(this.value)" required class="w-full px-3 py-2 text-sm rounded-lg border border-zinc-300 focus:outline-none focus:border-salon-gold">
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-zinc-700 mb-1">聯絡人 / 設計師 *</label>
-            <input type="text" id="input-contact" value="陳店長" required class="w-full px-3 py-2 text-sm rounded-lg border border-zinc-300 focus:outline-none focus:border-salon-gold">
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-          <div>
-            <label class="block text-xs font-semibold text-zinc-700 mb-1">統一編號 (三聯式發票)</label>
-            <input type="text" id="input-tax-id" value="84920155" maxlength="8" placeholder="8碼統編" class="w-full px-3 py-2 text-sm rounded-lg border border-zinc-300 focus:outline-none focus:border-salon-gold">
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-zinc-700 mb-1">聯絡電話 *</label>
-            <input type="tel" id="input-phone" value="02-2958-8899" required class="w-full px-3 py-2 text-sm rounded-lg border border-zinc-300 focus:outline-none focus:border-salon-gold">
-          </div>
-        </div>
-
         <div>
-          <label class="block text-xs font-semibold text-zinc-700 mb-1">沙龍收貨地址 *</label>
-          <input type="text" id="input-address" value="新北市板橋區文化路一段 188 號 2 樓" required class="w-full px-3 py-2 text-sm rounded-lg border border-zinc-300 focus:outline-none focus:border-salon-gold">
+          <h4 class="text-[17px] font-bold text-black">前往官方訂購頁面</h4>
+          <p class="text-[15px] text-brand-muted mt-1">即將為您開啟以下訂購連結：</p>
+          <p id="order-preview-url" class="text-[15px] font-mono bg-brand-bg p-2.5 rounded-xl mt-2 break-all text-black border border-black/15"></p>
         </div>
-
-        <div>
-          <label class="block text-xs font-semibold text-zinc-700 mb-1">訂單備註 (選填)</label>
-          <input type="text" id="input-note" placeholder="例如：請於平日下午 2 點後配送、需附染膏色卡..." class="w-full px-3 py-2 text-sm rounded-lg border border-zinc-300 focus:outline-none focus:border-salon-gold">
-        </div>
-
-        <div class="pt-3 flex items-center justify-end gap-3 border-t border-zinc-100">
-          <button type="button" onclick="closeCheckoutModal()" class="px-4 py-2.5 rounded-xl text-sm font-medium text-zinc-600 hover:bg-zinc-100 transition">
-            返回修改
+        <div class="flex gap-2 pt-1">
+          <button onclick="closeOrderRedirectModal()" class="flex-1 py-2.5 rounded-xl bg-brand-sand text-[15px] font-bold text-black">
+            返回型錄
           </button>
-          <button type="submit" class="px-6 py-2.5 rounded-xl text-sm font-bold bg-salon-gold text-salon-dark hover:bg-salon-goldLight transition shadow">
-            確認送出批發訂單
-          </button>
+          <a id="order-external-link" href="#" target="_blank" rel="noopener noreferrer" onclick="closeOrderRedirectModal()" class="flex-1 py-2.5 rounded-xl avant-gradient text-[15px] font-bold text-white flex items-center justify-center">
+            開啟連結
+          </a>
         </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- 訂單成立憑證 Modal -->
-  <div id="receipt-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/65 backdrop-blur-xs">
-    <div class="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl border border-zinc-200">
-      <div class="bg-emerald-600 text-white px-6 py-5 text-center">
-        <div class="w-12 h-12 rounded-full bg-white/20 flex items-center justify-center mx-auto mb-2">
-          <i data-lucide="check" class="w-7 h-7 text-white"></i>
-        </div>
-        <h3 class="font-bold text-lg">批發訂單已成功送出！</h3>
-        <p class="text-xs text-emerald-100 mt-0.5">倉庫將於確認款項後安排沙龍專車／物流出貨</p>
-      </div>
-
-      <div id="receipt-content" class="p-6 space-y-4 text-sm">
-        <!-- 由 JS 動態生成憑證內容 -->
-      </div>
-
-      <div class="px-6 pb-6">
-        <button onclick="closeReceiptModal()" class="w-full py-3 rounded-xl bg-salon-dark text-white font-bold text-sm hover:bg-zinc-800 transition">
-          完成並繼續採購
-        </button>
       </div>
     </div>
+
+    <!-- 輕量懸浮提示 Toast -->
+    <div id="toast-notification" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-black text-white text-[15px] font-semibold shadow-xl flex items-center gap-2 transition-all border border-white/15">
+      <i data-lucide="check-circle-2" class="w-4 h-4 text-[#FF8622]"></i>
+      <span id="toast-message">操作成功</span>
+    </div>
+
   </div>
 
-  <!-- Toast 提示訊息 -->
-  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-salon-dark text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg border border-zinc-700 opacity-0 pointer-events-none transition-opacity duration-300 flex items-center gap-2">
-    <i data-lucide="check-circle" class="w-4 h-4 text-salon-gold"></i>
-    <span id="toast-msg">已加入訂購單</span>
-  </div>
-
+  <!-- ==================== JavaScript 邏輯控制 ==================== -->
   <script>
-    // ==========================================
-    // 1. 三層分類架構樹 (洗護 / 染髮 / 燙髮)
-    // ==========================================
-    const CATEGORY_TREE = {
-      "洗護": {
-        "專業洗髮精": ["控油蓬鬆", "深層潔淨", "敏弱頭皮舒緩"],
-        "深層護髮素": ["結構式修護", "水潤光澤髮膜", "免沖洗護髮油"],
-        "頭皮養護精華": ["強健髮根養髮液"]
-      },
-      "染髮": {
-        "永久性染膏": ["時尚霧感色系", "高遮蓋白髮系列", "特殊挑染高明度"],
-        "雙氧乳／漂粉": ["低氨雙氧乳", "無塵極淺漂粉"],
-        "染後鎖色護理": ["矯色去黃洗髮精"]
-      },
-      "燙髮": {
-        "冷燙藥水": ["健康髮專用冷燙", "受損髮溫和冷燙"],
-        "溫塑／熱塑藥水": ["一劑軟化膏", "二劑定型液"],
-        "燙前燙後修護": ["燙前抗熱打底"]
-      }
+    // 本地儲存鍵名
+    const STORAGE_KEYS = {
+      CATEGORIES: 'hair_atelier_categories_v1',
+      PRODUCTS: 'hair_atelier_products_v1',
+      SETTINGS: 'hair_atelier_settings_v1',
+      AUTH: 'hair_atelier_admin_logged_in'
     };
 
-    // ==========================================
-    // 2. 沙龍商品資料庫 (含 1:1 產品圖片與雙軌價格：零買價 vs 儲值優惠價)
-    // ==========================================
-    const PRODUCTS = [
-      // --- 洗護類 ---
-      {
-        id: "SH-101",
-        name: "極淨控油茶樹沙龍洗髮精",
-        spec: "沙龍營業瓶 / 店販瓶",
-        c1: "洗護", c2: "專業洗髮精", c3: "控油蓬鬆",
-        retailPrice: 780,
-        prepaidPrice: 580,
-        variants: [
-          { id: "v-300", label: "300ml", retailPrice: 360, prepaidPrice: 260 },
-          { id: "v-1000", label: "1000ml", retailPrice: 780, prepaidPrice: 580 }
-        ],
-        badge: "熱銷冠軍",
-        image: "https://images.unsplash.com/photo-1535585209827-a15fcdbc4c2d?auto=format&fit=crop&w=600&h=600&q=80",
-        fallbackColor: "065f46"
-      },
-      {
-        id: "SH-102",
-        name: "胺基酸深層毛孔潔淨露",
-        spec: "多種容量可選",
-        c1: "洗護", c2: "專業洗髮精", c3: "深層潔淨",
-        retailPrice: 820,
-        prepaidPrice: 620,
-        variants: [
-          { id: "v-500", label: "500ml", retailPrice: 480, prepaidPrice: 360 },
-          { id: "v-1000", label: "1000ml", retailPrice: 820, prepaidPrice: 620 }
-        ],
-        badge: "",
-        image: "https://images.unsplash.com/photo-1556228578-0d85b1a4d571?auto=format&fit=crop&w=600&h=600&q=80",
-        fallbackColor: "115e59"
-      },
-      {
-        id: "SH-103",
-        name: "洋甘菊敏弱頭皮舒緩洗髮乳",
-        spec: "1000ml 壓頭瓶",
-        c1: "洗護", c2: "專業洗髮精", c3: "敏弱頭皮舒緩",
-        retailPrice: 850,
-        prepaidPrice: 650,
-        badge: "",
-        image: "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=600&h=600&q=80",
-        fallbackColor: "155e75"
-      },
-      {
-        id: "TR-201",
-        name: "胜肽鏈鍵結構式深層髮膜",
-        spec: "沙龍專業罐裝 / 補充包",
-        c1: "洗護", c2: "深層護髮素", c3: "結構式修護",
-        retailPrice: 1280,
-        prepaidPrice: 950,
-        variants: [
-          { id: "v-250g", label: "250g", retailPrice: 450, prepaidPrice: 330 },
-          { id: "v-1000g", label: "1000g", retailPrice: 1280, prepaidPrice: 950 }
-        ],
-        badge: "設計師推薦",
-        image: "https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=600&h=600&q=80",
-        fallbackColor: "92400e"
-      },
-      {
-        id: "TR-202",
-        name: "摩洛哥堅果絲滑光澤髮膜",
-        spec: "750ml 罐裝",
-        c1: "洗護", c2: "深層護髮素", c3: "水潤光澤髮膜",
-        retailPrice: 980,
-        prepaidPrice: 740,
-        badge: "",
-        image: "https://images.unsplash.com/photo-1599305090598-fe179d501227?auto=format&fit=crop&w=600&h=600&q=80",
-        fallbackColor: "854d0e"
-      },
-      {
-        id: "TR-203",
-        name: "山茶花輕盈修護免沖洗髮油",
-        spec: "單瓶 / 6入盒裝",
-        c1: "洗護", c2: "深層護髮素", c3: "免沖洗護髮油",
-        retailPrice: 1800,
-        prepaidPrice: 1380,
-        variants: [
-          { id: "v-120ml", label: "120ml單瓶", retailPrice: 340, prepaidPrice: 250 },
-          { id: "v-120ml-6", label: "120mlx6入", retailPrice: 1800, prepaidPrice: 1380 }
-        ],
-        badge: "店販高毛利",
-        image: "https://images.unsplash.com/photo-1617897903246-719242758050?auto=format&fit=crop&w=600&h=600&q=80",
-        fallbackColor: "9a3412"
-      },
-      {
-        id: "SC-301",
-        name: "咖啡因強健髮根活絡養髮液",
-        spec: "150ml 噴霧瓶",
-        c1: "洗護", c2: "頭皮養護精華", c3: "強健髮根養髮液",
-        retailPrice: 920,
-        prepaidPrice: 680,
-        badge: "",
-        image: "https://images.unsplash.com/photo-1571781926291-c477ebfd024b?auto=format&fit=crop&w=600&h=600&q=80",
-        fallbackColor: "44403c"
-      },
+    // 內建精緻沙龍髮品 SVG / 高質感圖庫（確保 1:1 比例與離線穩定顯示）
+    function createBottleSvg(bgHex, bottleHex, labelText, subText) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="500" height="500" viewBox="0 0 500 500">
+        <rect width="500" height="500" fill="${bgHex}"/>
+        <circle cx="250" cy="270" r="160" fill="#FFFFFF" fill-opacity="0.35"/>
+        <rect x="225" y="95" width="50" height="35" rx="6" fill="#2C2C2E"/>
+        <rect x="235" y="75" width="30" height="22" rx="4" fill="#48484A"/>
+        <path d="M235 78 L205 72 L205 84 L235 86 Z" fill="#2C2C2E"/>
+        <rect x="180" y="130" width="140" height="270" rx="28" fill="${bottleHex}"/>
+        <rect x="196" y="185" width="108" height="150" rx="10" fill="#FAF9F6"/>
+        <text x="250" y="232" font-family="sans-serif" font-size="15" font-weight="700" fill="#1C1C1E" text-anchor="middle" letter-spacing="2">WAJASS</text>
+        <line x1="215" y1="246" x2="285" y2="246" stroke="#D1CFC7" stroke-width="1.5"/>
+        <text x="250" y="274" font-family="sans-serif" font-size="16" font-weight="600" fill="#1C1C1E" text-anchor="middle">${labelText}</text>
+        <text x="250" y="302" font-family="sans-serif" font-size="12" fill="#6E6E73" text-anchor="middle">${subText}</text>
+      </svg>`;
+      return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+    }
 
-      // --- 染髮類 ---
-      {
-        id: "CL-401",
-        name: "微晶霧感低氨永久性染膏 (全系列 140 色任選)",
-        spec: "100g / 支 (支援多色號自由混搭數量)",
-        c1: "染髮", c2: "永久性染膏", c3: "時尚霧感色系",
-        retailPrice: 220,
-        prepaidPrice: 160,
-        badge: "140色選色",
-        hasColorPicker: true,
-        image: "https://images.unsplash.com/photo-1522337660859-02fbefca4702?auto=format&fit=crop&w=600&h=600&q=80",
-        fallbackColor: "3f3f46"
-      },
-      {
-        id: "CL-402",
-        name: "草本精華高遮蓋白髮染膏 (自然深栗)",
-        spec: "100g / 支 (6 支盒裝)",
-        c1: "染髮", c2: "永久性染膏", c3: "高遮蓋白髮系列",
-        retailPrice: 900,
-        prepaidPrice: 660,
-        badge: "",
-        image: "https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=600&h=600&q=80",
-        fallbackColor: "262626"
-      },
-      {
-        id: "CL-403",
-        name: "極光高明度特殊挑染膏 (仙氣粉紫)",
-        spec: "100g / 支 (6 支盒裝)",
-        c1: "染髮", c2: "永久性染膏", c3: "特殊挑染高明度",
-        retailPrice: 1020,
-        prepaidPrice: 780,
-        badge: "流行新色",
-        image: "https://images.unsplash.com/photo-1527799820374-dcf8d9d4a388?auto=format&fit=crop&w=600&h=600&q=80",
-        fallbackColor: "581c87"
-      },
-      {
-        id: "OX-501",
-        name: "乳霜狀護髮雙氧乳 (1000ml 營業瓶)",
-        spec: "請選擇雙氧乳濃度",
-        c1: "染髮", c2: "雙氧乳／漂粉", c3: "低氨雙氧乳",
-        retailPrice: 380,
-        prepaidPrice: 260,
-        variants: [
-          { id: "v-6pct", label: "6% (20度)", retailPrice: 380, prepaidPrice: 260 },
-          { id: "v-9pct", label: "9% (30度)", retailPrice: 380, prepaidPrice: 260 },
-          { id: "v-12pct", label: "12% (40度)", retailPrice: 380, prepaidPrice: 260 }
-        ],
-        badge: "",
-        image: "https://images.unsplash.com/photo-1556228720-195a672e8a03?auto=format&fit=crop&w=600&h=600&q=80",
-        fallbackColor: "334155"
-      },
-      {
-        id: "OX-502",
-        name: "藍晶無塵極淺提亮漂粉 (9度不卡色)",
-        spec: "500g 鋁箔袋裝",
-        c1: "染髮", c2: "雙氧乳／漂粉", c3: "無塵極淺漂粉",
-        retailPrice: 750,
-        prepaidPrice: 540,
-        badge: "漂髮必備",
-        image: "https://images.unsplash.com/photo-1616683693504-3ea7e9ad6fec?auto=format&fit=crop&w=600&h=600&q=80",
-        fallbackColor: "312e81"
-      },
-      {
-        id: "CC-601",
-        name: "紫羅蘭去黃矯色鎖色洗髮精",
-        spec: "多種容量可選",
-        c1: "染髮", c2: "染後鎖色護理", c3: "矯色去黃洗髮精",
-        retailPrice: 880,
-        prepaidPrice: 640,
-        variants: [
-          { id: "v-300", label: "300ml", retailPrice: 420, prepaidPrice: 300 },
-          { id: "v-1000", label: "1000ml", retailPrice: 880, prepaidPrice: 640 }
-        ],
-        badge: "",
-        image: "https://images.unsplash.com/photo-1598440947619-2c35fc9aa908?auto=format&fit=crop&w=600&h=600&q=80",
-        fallbackColor: "4c1d95"
-      },
+    const PRESET_IMAGES = [
+      createBottleSvg('#EFECE6', '#3A3A3C', '白茶洗髮露', 'AMINO SHAMPOO'),
+      createBottleSvg('#E6EAE6', '#4A5D4E', '迷迭香淨化', 'SCALP TONIC'),
+      createBottleSvg('#F2EAE4', '#8C6D53', '摩洛哥堅果油', 'ARGAN ELIXIR'),
+      createBottleSvg('#E8E9EE', '#535B6E', '結構修護髮膜', 'BOND MASK'),
+      createBottleSvg('#EFE9E1', '#7A6855', '海鹽蓬鬆噴霧', 'SEA SALT MIST')
+    ];
 
-      // --- 燙髮類 ---
+    // 預設三層分類範例資料
+    const DEFAULT_CATEGORIES = [
+      // 第一層：洗護系列
+      { id: 'c1', name: '洗護系列', parentId: null, level: 1 },
+      { id: 'c1_1', name: '頭皮養護', parentId: 'c1', level: 2 },
+      { id: 'c1_1_1', name: '控油淨化', parentId: 'c1_1', level: 3 },
+      { id: 'c1_1_2', name: '敏感舒緩', parentId: 'c1_1', level: 3 },
+      { id: 'c1_2', name: '保濕柔順', parentId: 'c1', level: 2 },
+      { id: 'c1_2_1', name: '玻尿酸補水', parentId: 'c1_2', level: 3 },
+      { id: 'c1_2_2', name: '毛躁撫平', parentId: 'c1_2', level: 3 },
+
+      // 第一層：深層修護
+      { id: 'c2', name: '深層修護', parentId: null, level: 1 },
+      { id: 'c2_1', name: '免沖洗精華', parentId: 'c2', level: 2 },
+      { id: 'c2_1_1', name: '摩洛哥堅果油', parentId: 'c2_1', level: 3 },
+      { id: 'c2_1_2', name: '熱防護精華乳', parentId: 'c2_1', level: 3 },
+      { id: 'c2_2', name: '沖洗式髮膜', parentId: 'c2', level: 2 },
+
+      // 第一層：造型定型
+      { id: 'c3', name: '造型定型', parentId: null, level: 1 },
+      { id: 'c3_1', name: '蓬鬆打底', parentId: 'c3', level: 2 },
+      { id: 'c3_2', name: '捲度雕塑', parentId: 'c3', level: 2 },
+
+      // 第一層：染燙護色
+      { id: 'c4', name: '染燙護色', parentId: null, level: 1 },
+      { id: 'c4_1', name: '矯色去黃', parentId: 'c4', level: 2 }
+    ];
+
+    // 預設專業髮品範例資料
+    const DEFAULT_PRODUCTS = [
       {
-        id: "PM-701",
-        name: "半胱胺酸健康髮專用冷燙液 (1+2劑)",
-        spec: "400ml x 2 瓶組",
-        c1: "燙髮", c2: "冷燙藥水", c3: "健康髮專用冷燙",
-        retailPrice: 680,
-        prepaidPrice: 490,
-        badge: "",
-        image: "https://images.unsplash.com/photo-1629198688000-71f23e745b6e?auto=format&fit=crop&w=600&h=600&q=80",
-        fallbackColor: "0c4a6e"
+        id: 'p1',
+        name: '白茶胺基酸豐盈洗髮露',
+        cat1: 'c1',
+        cat2: 'c1_1',
+        cat3: 'c1_1_1',
+        specs: ['300ml', '750ml 沙龍瓶'],
+        description: '嚴選日本宇治白茶萃取與弱酸性胺基酸界面活性劑，溫和帶走頭皮多餘油脂，洗後髮根蓬鬆輕盈不乾澀。',
+        image: PRESET_IMAGES[0]
       },
       {
-        id: "PM-702",
-        name: "極度受損髮質溫和冷燙藥水 (1+2劑)",
-        spec: "400ml x 2 瓶組",
-        c1: "燙髮", c2: "冷燙藥水", c3: "受損髮溫和冷燙",
-        retailPrice: 740,
-        prepaidPrice: 530,
-        badge: "",
-        image: "https://images.unsplash.com/photo-1570194065650-d99fb4b8ccb0?auto=format&fit=crop&w=600&h=600&q=80",
-        fallbackColor: "1e3a8a"
+        id: 'p2',
+        name: '有機迷迭香頭皮淨化液',
+        cat1: 'c1',
+        cat2: 'c1_1',
+        cat3: 'c1_1_2',
+        specs: ['120ml', '250ml'],
+        description: '針對換季敏感與頭皮緊繃設計，含天然迷迭香精油與積雪草修護因子，深層平衡頭皮微生態。',
+        image: PRESET_IMAGES[1]
       },
       {
-        id: "HP-801",
-        name: "玻尿酸水質感溫塑軟化一劑 (健康/受損)",
-        spec: "1000ml 補充袋",
-        c1: "燙髮", c2: "溫塑／熱塑藥水", c3: "一劑軟化膏",
-        retailPrice: 950,
-        prepaidPrice: 690,
-        badge: "溫塑主力",
-        image: "https://images.unsplash.com/photo-1612817288484-6f916006741a?auto=format&fit=crop&w=600&h=600&q=80",
-        fallbackColor: "881337"
+        id: 'p3',
+        name: '黃金摩洛哥堅果修護髮油',
+        cat1: 'c2',
+        cat2: 'c2_1',
+        cat3: 'c2_1_1',
+        specs: ['50ml 隨身瓶', '100ml'],
+        description: '冷壓初榨摩洛哥堅果油搭配維他命E，一滴瞬吸不黏膩，撫平分岔毛躁並賦予絲緞般光澤。',
+        image: PRESET_IMAGES[2]
       },
       {
-        id: "HP-802",
-        name: "速效亮澤溫塑定型二劑",
-        spec: "1000ml 補充袋",
-        c1: "燙髮", c2: "溫塑／熱塑藥水", c3: "二劑定型液",
-        retailPrice: 650,
-        prepaidPrice: 460,
-        badge: "",
-        image: "https://images.unsplash.com/photo-1556228453-efd6c1ff04f6?auto=format&fit=crop&w=600&h=600&q=80",
-        fallbackColor: "831843"
+        id: 'p4',
+        name: '高濃度角蛋白結構修護髮膜',
+        cat1: 'c2',
+        cat2: 'c2_2',
+        cat3: '',
+        specs: ['200ml', '500ml'],
+        description: '專為漂染受損髮質研發，微分子水解角蛋白深入滲透髮芯，重建斷裂二硫鍵，恢復強韌彈性。',
+        image: PRESET_IMAGES[3]
       },
       {
-        id: "PC-901",
-        name: "角蛋白抗熱防護燙前打底液",
-        spec: "500ml 噴霧補充瓶",
-        c1: "燙髮", c2: "燙前燙後修護", c3: "燙前抗熱打底",
-        retailPrice: 690,
-        prepaidPrice: 500,
-        badge: "",
-        image: "https://images.unsplash.com/photo-1601049541289-9b1b7bbbfe19?auto=format&fit=crop&w=600&h=600&q=80",
-        fallbackColor: "78350f"
+        id: 'p5',
+        name: '大西洋海鹽紋理蓬鬆噴霧',
+        cat1: 'c3',
+        cat2: 'c3_1',
+        cat3: '',
+        specs: ['150ml'],
+        description: '吹整前噴灑於髮根，輕鬆創造自然空氣感與霧面支撐力，全天候維持立體線條不扁塌。',
+        image: PRESET_IMAGES[4]
+      },
+      {
+        id: 'p6',
+        name: '玻尿酸水感潤澤護髮素',
+        cat1: 'c1',
+        cat2: 'c1_2',
+        cat3: 'c1_2_1',
+        specs: ['300ml', '750ml'],
+        description: '三重大小分子玻尿酸鎖水科技，為乾燥缺水髮絲注入滿滿水分，梳理性提升 90%。',
+        image: PRESET_IMAGES[0]
+      },
+      {
+        id: 'p7',
+        name: '抗熱防護絲絨精華乳',
+        cat1: 'c2',
+        cat2: 'c2_1',
+        cat3: 'c2_1_2',
+        specs: ['120ml'],
+        description: '抵禦高達 220°C 電棒與吹風機熱傷害，形成隱形水潤保護膜，維持捲度光澤與柔順觸感。',
+        image: PRESET_IMAGES[2]
+      },
+      {
+        id: 'p8',
+        name: '紫羅蘭冷霧去黃護色洗髮精',
+        cat1: 'c4',
+        cat2: 'c4_1',
+        cat3: '',
+        specs: ['300ml', '1000ml'],
+        description: '精準校色紫羅蘭微粒，有效中和漂後褪黃現象，延緩冷霧灰、奶茶色系流失，維持沙龍級質感。',
+        image: PRESET_IMAGES[3]
+      },
+      {
+        id: 'p9',
+        name: '法式彈力捲度雕塑慕斯',
+        cat1: 'c3',
+        cat2: 'c3_2',
+        cat3: '',
+        specs: ['200ml'],
+        description: '綿密雲朵泡沫質地，輕盈包覆燙後捲髮，打造自然波浪彈性且不僵硬、無白屑殘留。',
+        image: PRESET_IMAGES[4]
       }
     ];
 
-    // ==========================================
-    // 2.5 染髮產品 140 色專業色號資料庫生成
-    // ==========================================
-    const DYE_COLOR_GROUPS = [
-      { id: "ALL", label: "全部色系 (140色)" },
-      { id: "N", label: "N 自然基色 (20色)" },
-      { id: "A", label: "A 霧感冷灰 (20色)" },
-      { id: "M", label: "M 冷萃亞麻 (20色)" },
-      { id: "B", label: "B 奶茶暖棕 (20色)" },
-      { id: "G", label: "G 蜂蜜金棕 (20色)" },
-      { id: "R", label: "R 玫瑰紅銅 (20色)" },
-      { id: "V", label: "V 紫羅蘭/加強色 (20色)" }
-    ];
+    // 預設訂購按鈕設定
+    const DEFAULT_SETTINGS = {
+      orderButtonText: '立即訂購',
+      orderUrl: 'https://line.me/R/ti/p/@wajass'
+    };
 
-    const DYE_COLORS_140 = (() => {
-      const seriesConfigs = [
-        { group: "N", prefix: "", suffix: "/0", nameBase: "自然基色", hues: ["#1c1917","#262320","#332e2a","#423b35","#524941","#63584e","#75685c","#87796b","#9b8b7c","#b09f8f"] },
-        { group: "A", prefix: "", suffix: "/11", nameBase: "極致霧灰", hues: ["#27292b","#34383b","#43484d","#535960","#646b73","#767e87","#89929c","#9da6b0","#b2bbc4","#c7cfd8"] },
-        { group: "M", prefix: "", suffix: "/22", nameBase: "冷萃亞麻綠", hues: ["#252b26","#313b33","#3f4d42","#4e6152","#5e7563","#708a76","#839e89","#97b39d","#acc7b2","#c2dbc8"] },
-        { group: "B", prefix: "", suffix: "/77", nameBase: "微醺奶茶棕", hues: ["#362921","#47362b","#594436","#6e5443","#826551","#967660","#ab8971","#bf9d84","#d4b39a","#e6c8b1"] },
-        { group: "G", prefix: "", suffix: "/33", nameBase: "蜂蜜焦糖金", hues: ["#3d2e18","#523e1f","#694f27","#826230","#9c773a","#b58c45","#cc9f52","#e0b363","#f0c778","#fad991"] },
-        { group: "R", prefix: "", suffix: "/45", nameBase: "玫瑰莓果紅", hues: ["#3d1c22","#54242d","#6e2d39","#873746","#a14254","#ba4f63","#d15e73","#e37085","#f08699","#fa9fb0"] },
-        { group: "V", prefix: "", suffix: "/66", nameBase: "仙氣紫羅蘭", hues: ["#2d1d3d","#3e2754","#50326e","#643e87","#794ca1","#8e5cb8","#a36fcc","#b785de","#ca9ced","#dcb5fa"] }
-      ];
+    // ==================== 應用程式狀態 ====================
+    let categories = [];
+    let products = [];
+    let settings = {};
 
-      const list = [];
-      seriesConfigs.forEach(s => {
-        // 每系列生成 20 色（主色調 1~10 度 + 雙倍濃彩 / 特調副色 10 色，共 7 x 20 = 140 色）
-        for (let level = 1; level <= 10; level++) {
-          const code = `${level}${s.suffix}`;
-          list.push({
-            code,
-            name: `${level}度 ${s.nameBase}`,
-            group: s.group,
-            hex: s.hues[level - 1]
-          });
-        }
-        for (let level = 3; level <= 12; level++) {
-          const altSuffix = s.suffix.replace('/', '/8');
-          const code = `${level}${altSuffix}`;
-          const hexIdx = Math.min(9, Math.max(0, level - 3));
-          list.push({
-            code,
-            name: `${level}度 特調${s.nameBase}`,
-            group: s.group,
-            hex: s.hues[hexIdx]
-          });
-        }
+    // 前台篩選狀態
+    let activeCat1 = 'ALL';
+    let activeCat2 = 'ALL';
+    let activeCat3 = 'ALL';
+    let searchQuery = '';
+
+    // CMS 後台商品篩選狀態
+    let cmsFilterCat1 = 'ALL';
+    let cmsFilterCat2 = 'ALL';
+    let cmsFilterCat3 = 'ALL';
+    let cmsSearchQuery = '';
+
+    // CMS 分類拖拉排序狀態
+    let draggedCatId = null;
+    let draggedCatLevel = null;
+    let draggedCatParentId = null;
+
+    // 表單暫存狀態
+    let currentFormSpecs = [];
+    let currentFormCategories = [];
+    let pendingConfirmCallback = null;
+
+    // 取得商品的所有分類路徑陣列（向下相容舊版單一 cat1/cat2/cat3 格式）
+    function getProductCategoryPaths(product) {
+      if (Array.isArray(product.categoryPaths) && product.categoryPaths.length > 0) {
+        return product.categoryPaths;
+      }
+      if (product.cat1) {
+        return [{
+          cat1: product.cat1 || '',
+          cat2: product.cat2 || '',
+          cat3: product.cat3 || ''
+        }];
+      }
+      return [];
+    }
+
+    // 判斷商品是否符合指定的第一/二/三層分類篩選條件（只要任一所屬分類符合即回傳 true）
+    function productMatchesCategoryFilter(product, filterCat1, filterCat2, filterCat3) {
+      if (filterCat1 === 'ALL') return true;
+      const paths = getProductCategoryPaths(product);
+      return paths.some(path => {
+        if (path.cat1 !== filterCat1) return false;
+        if (filterCat2 !== 'ALL' && path.cat2 !== filterCat2) return false;
+        if (filterCat3 !== 'ALL' && path.cat3 !== filterCat3) return false;
+        return true;
       });
-      return list;
-    })();
-
-    // ==========================================
-    // 3. 系統狀態管理 (State)
-    // ==========================================
-    let state = {
-      merchantName: "米蘭時尚沙龍",
-      prepaidBalance: 50000, // 預設經銷商儲值餘額 $50,000
-      selectedTopupAmount: 50000, // 預設儲值選擇金額 5萬
-      selectedC1: "全部",
-      selectedC2: "全部",
-      selectedC3: "全部",
-      searchQuery: "",
-      // 記錄每張商品卡片目前選中的規格索引 { "SH-101": 1 }
-      selectedVariants: {
-        "SH-101": 1,
-        "SH-102": 1,
-        "TR-201": 1,
-        "TR-203": 1,
-        "OX-501": 0,
-        "CC-601": 1
-      },
-      // 140色選色器暫存狀態
-      colorPicker: {
-        productId: "CL-401",
-        activeGroup: "ALL",
-        search: "",
-        onlySelected: false,
-        drafts: {} // { "6/11": 3, "7/77": 6 }
-      },
-      // 預設放幾樣商品在購物車（含指定容量規格與多色號染膏示範）
-      cart: [
-        { productId: "SH-101", variantLabel: "1000ml", unitRetailPrice: 780, unitPrepaidPrice: 580, qty: 2 },
-        { productId: "CL-401", colorCode: "6/11", colorName: "6度 極致霧灰", colorHex: "#767e87", qty: 6 },
-        { productId: "CL-401", colorCode: "7/77", colorName: "7度 微醺奶茶棕", colorHex: "#ab8971", qty: 4 }
-      ]
-    };
-
-    // 格式化金額千分位
-    function formatNum(num) {
-      return num.toLocaleString('zh-TW');
     }
 
-    // 更新購物車標題：商家名稱 + 商品訂購單
-    function updateMerchantTitle(name) {
-      const cleanName = (name || "").trim() || "米蘭時尚沙龍";
-      state.merchantName = cleanName;
-      const headerEl = document.getElementById('cart-header-title');
-      if (headerEl) {
-        headerEl.textContent = `${cleanName} 商品訂購單`;
-      }
-    }
-
-    // ==========================================
-    // 4. 初始化與渲染三層分類
-    // ==========================================
-    function init() {
-      updateMerchantTitle(state.merchantName);
-      renderCategories();
-      renderProducts();
-      renderCart();
-      updateBalanceUI();
+    // ==================== 初始化資料 ====================
+    function initApp() {
+      loadDataFromStorage();
+      renderStorefront();
+      renderPresetGallery();
       lucide.createIcons();
     }
 
-    function setBalance(amount) {
-      state.prepaidBalance = amount;
-      updateBalanceUI();
-      renderProducts();
-      renderCart();
-      showToast(`已切換模擬儲值餘額為 $${formatNum(amount)}`);
-    }
+    function loadDataFromStorage() {
+      try {
+        const storedCats = localStorage.getItem(STORAGE_KEYS.CATEGORIES);
+        const storedProds = localStorage.getItem(STORAGE_KEYS.PRODUCTS);
+        const storedSettings = localStorage.getItem(STORAGE_KEYS.SETTINGS);
 
-    function updateBalanceUI() {
-      document.getElementById('display-balance').textContent = formatNum(state.prepaidBalance);
-      // 高亮目前選中的測試按鈕
-      document.querySelectorAll('.bal-preset').forEach(btn => {
-        btn.classList.remove('border-salon-gold', 'text-salon-goldLight', 'bg-zinc-800');
-        btn.classList.add('border-zinc-700', 'text-zinc-300');
-      });
-      const activeBtn = document.getElementById(`btn-bal-${state.prepaidBalance}`);
-      if (activeBtn) {
-        activeBtn.classList.remove('border-zinc-700', 'text-zinc-300');
-        activeBtn.classList.add('border-salon-gold', 'text-salon-goldLight');
+        categories = storedCats ? JSON.parse(storedCats) : JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
+        const rawProds = storedProds ? JSON.parse(storedProds) : JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+        // 確保每筆商品皆標準化具備 categoryPaths 陣列，同時保留向下相容
+        products = rawProds.map(p => ({
+          ...p,
+          categoryPaths: getProductCategoryPaths(p)
+        }));
+        settings = storedSettings ? JSON.parse(storedSettings) : { ...DEFAULT_SETTINGS };
+
+        if (!storedCats) saveCategories();
+        if (!storedProds) saveProducts();
+        if (!storedSettings) saveSettings();
+      } catch (e) {
+        console.error('讀取本地資料失敗，使用預設資料', e);
+        categories = JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
+        products = JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+        settings = { ...DEFAULT_SETTINGS };
       }
     }
 
-    function renderCategories() {
-      const c1Container = document.getElementById('cat-level-1');
-      const c2Wrapper = document.getElementById('cat-level-2-wrapper');
-      const c2Container = document.getElementById('cat-level-2');
-      const c3Wrapper = document.getElementById('cat-level-3-wrapper');
-      const c3Container = document.getElementById('cat-level-3');
+    function saveCategories() {
+      localStorage.setItem(STORAGE_KEYS.CATEGORIES, JSON.stringify(categories));
+    }
 
-      // 渲染第一層：全部、洗護、染髮、燙髮
-      const c1List = ["全部", ...Object.keys(CATEGORY_TREE)];
-      c1Container.innerHTML = c1List.map(c1 => {
-        const isActive = state.selectedC1 === c1;
-        return `
-          <button onclick="selectC1('${c1}')" class="px-4 py-1.5 rounded-full text-sm font-bold transition shrink-0 ${
+    function saveProducts() {
+      localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(products));
+    }
+
+    function saveSettings() {
+      localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(settings));
+    }
+
+    // ==================== 視圖切換與權限驗證 ====================
+    function switchView(viewName) {
+      document.getElementById('storefront-view').classList.add('hidden');
+      document.getElementById('cms-login-view').classList.add('hidden');
+      document.getElementById('cms-dashboard-view').classList.add('hidden');
+
+      if (viewName === 'storefront') {
+        document.getElementById('storefront-view').classList.remove('hidden');
+        renderStorefront();
+      } else if (viewName === 'login') {
+        document.getElementById('cms-login-view').classList.remove('hidden');
+        document.getElementById('login-error-msg').classList.add('hidden');
+      } else if (viewName === 'cms') {
+        document.getElementById('cms-dashboard-view').classList.remove('hidden');
+        renderCmsDashboard();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      lucide.createIcons();
+    }
+
+    function openAdminEntrance() {
+      const isLoggedIn = sessionStorage.getItem(STORAGE_KEYS.AUTH) === 'true';
+      if (isLoggedIn) {
+        switchView('cms');
+      } else {
+        switchView('login');
+      }
+    }
+
+    function handleAdminLogin(event) {
+      event.preventDefault();
+      const user = document.getElementById('login-username').value.trim();
+      const pass = document.getElementById('login-password').value.trim();
+
+      if (user === 'wajass' && pass === 'wajass') {
+        sessionStorage.setItem(STORAGE_KEYS.AUTH, 'true');
+        showToast('登入成功，歡迎進入 CMS 後台');
+        switchView('cms');
+      } else {
+        document.getElementById('login-error-msg').classList.remove('hidden');
+      }
+    }
+
+    function handleAdminLogout() {
+      sessionStorage.removeItem(STORAGE_KEYS.AUTH);
+      showToast('已登出管理後台');
+      switchView('storefront');
+    }
+
+    // ==================== 前台型錄渲染邏輯 ====================
+    function renderStorefront() {
+      // 同步訂購按鈕文字
+      const btnText = settings.orderButtonText || '立即訂購';
+      document.getElementById('storefront-order-btn-text').textContent = btnText;
+      document.getElementById('detail-order-btn-text').textContent = btnText;
+
+      renderCategoryTabs();
+      renderProductGrid();
+    }
+
+    function renderCategoryTabs() {
+      // 1. 第一層分類 Tabs（黑底主強調 + 洋紅微光線條，不搶商品主圖風頭）
+      const level1Cats = categories.filter(c => c.level === 1);
+      const l1Container = document.getElementById('cat-level-1-tabs');
+      
+      let l1Html = `
+        <button onclick="selectCat1('ALL')" class="shrink-0 px-3.5 py-1.5 rounded-full text-[15px] font-bold transition ${
+          activeCat1 === 'ALL' 
+            ? 'bg-black text-white shadow-xs ring-2 ring-[#E8005F]/30' 
+            : 'bg-transparent text-black/70 hover:text-black hover:bg-brand-sand'
+        }">
+          全部商品
+        </button>
+      `;
+
+      level1Cats.forEach(cat => {
+        const isActive = activeCat1 === cat.id;
+        l1Html += `
+          <button onclick="selectCat1('${cat.id}')" class="shrink-0 px-3.5 py-1.5 rounded-full text-[15px] font-bold transition ${
             isActive 
-              ? 'bg-salon-dark text-salon-goldLight shadow-sm' 
-              : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200'
+              ? 'bg-black text-white shadow-xs ring-2 ring-[#E8005F]/30' 
+              : 'bg-transparent text-black/70 hover:text-black hover:bg-brand-sand'
           }">
-            ${c1 === '全部' ? '全部商品' : c1}
+            ${escapeHtml(cat.name)}
           </button>
         `;
-      }).join('');
+      });
+      l1Container.innerHTML = l1Html;
 
-      // 渲染第二層
-      if (state.selectedC1 !== "全部" && CATEGORY_TREE[state.selectedC1]) {
-        c2Wrapper.classList.remove('hidden');
-        const c2List = ["全部", ...Object.keys(CATEGORY_TREE[state.selectedC1])];
-        c2Container.innerHTML = c2List.map(c2 => {
-          const isActive = state.selectedC2 === c2;
-          return `
-            <button onclick="selectC2('${c2}')" class="px-3 py-1 rounded-lg text-xs font-semibold transition shrink-0 ${
-              isActive 
-                ? 'bg-salon-gold text-salon-dark shadow-xs' 
-                : 'bg-zinc-50 text-zinc-600 border border-zinc-200 hover:bg-zinc-100'
+      // 2. 第二層分類 Tabs（當第一層非 ALL 且有子分類時顯示）
+      const l2Wrapper = document.getElementById('cat-level-2-wrapper');
+      const l2Container = document.getElementById('cat-level-2-tabs');
+      const level2Cats = activeCat1 !== 'ALL' 
+        ? categories.filter(c => c.level === 2 && c.parentId === activeCat1) 
+        : [];
+
+      if (level2Cats.length > 0) {
+        l2Wrapper.classList.remove('hidden');
+        let l2Html = `
+          <button onclick="selectCat2('ALL')" class="shrink-0 px-3 py-1 rounded-lg text-[15px] font-semibold transition ${
+            activeCat2 === 'ALL'
+              ? 'bg-[#E8005F]/12 text-[#E8005F] font-bold'
+              : 'text-brand-muted hover:text-black'
+          }">
+            全部
+          </button>
+        `;
+        level2Cats.forEach(cat => {
+          const isActive = activeCat2 === cat.id;
+          l2Html += `
+            <button onclick="selectCat2('${cat.id}')" class="shrink-0 px-3 py-1 rounded-lg text-[15px] font-semibold transition ${
+              isActive
+                ? 'bg-[#E8005F]/12 text-[#E8005F] font-bold'
+                : 'text-brand-muted hover:text-black'
             }">
-              ${c2 === '全部' ? '全部' + state.selectedC1 : c2}
+              ${escapeHtml(cat.name)}
             </button>
           `;
-        }).join('');
+        });
+        l2Container.innerHTML = l2Html;
       } else {
-        c2Wrapper.classList.add('hidden');
+        l2Wrapper.classList.add('hidden');
       }
 
-      // 渲染第三層
-      if (state.selectedC1 !== "全部" && state.selectedC2 !== "全部" && CATEGORY_TREE[state.selectedC1][state.selectedC2]) {
-        c3Wrapper.classList.remove('hidden');
-        const c3List = ["全部", ...CATEGORY_TREE[state.selectedC1][state.selectedC2]];
-        c3Container.innerHTML = c3List.map(c3 => {
-          const isActive = state.selectedC3 === c3;
-          return `
-            <button onclick="selectC3('${c3}')" class="px-2.5 py-1 rounded text-xs transition shrink-0 ${
-              isActive 
-                ? 'bg-zinc-800 text-white font-semibold' 
-                : 'text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100'
+      // 3. 第三層分類 Tabs（當第二層非 ALL 且有細分類時顯示）
+      const l3Wrapper = document.getElementById('cat-level-3-wrapper');
+      const l3Container = document.getElementById('cat-level-3-tabs');
+      const level3Cats = activeCat2 !== 'ALL'
+        ? categories.filter(c => c.level === 3 && c.parentId === activeCat2)
+        : [];
+
+      if (level3Cats.length > 0) {
+        l3Wrapper.classList.remove('hidden');
+        let l3Html = `
+          <button onclick="selectCat3('ALL')" class="shrink-0 px-2.5 py-1 rounded-md text-[15px] font-semibold transition ${
+            activeCat3 === 'ALL'
+              ? 'bg-white text-black font-bold border-b-2 border-[#FF8622] shadow-2xs'
+              : 'text-brand-muted hover:text-black'
+          }">
+            全部細項
+          </button>
+        `;
+        level3Cats.forEach(cat => {
+          const isActive = activeCat3 === cat.id;
+          l3Html += `
+            <button onclick="selectCat3('${cat.id}')" class="shrink-0 px-2.5 py-1 rounded-md text-[15px] font-semibold transition ${
+              isActive
+                ? 'bg-white text-black font-bold border-b-2 border-[#FF8622] shadow-2xs'
+                : 'text-brand-muted hover:text-black'
             }">
-              ${c3 === '全部' ? '全部細項' : '# ' + c3}
+              ${escapeHtml(cat.name)}
             </button>
           `;
-        }).join('');
+        });
+        l3Container.innerHTML = l3Html;
       } else {
-        c3Wrapper.classList.add('hidden');
+        l3Wrapper.classList.add('hidden');
       }
 
-      updateBreadcrumb();
+      // 更新麵包屑提示
+      updateActiveBreadcrumb();
     }
 
-    function selectC1(c1) {
-      state.selectedC1 = c1;
-      state.selectedC2 = "全部";
-      state.selectedC3 = "全部";
-      renderCategories();
-      renderProducts();
+    function selectCat1(catId) {
+      activeCat1 = catId;
+      activeCat2 = 'ALL';
+      activeCat3 = 'ALL';
+      renderCategoryTabs();
+      renderProductGrid();
     }
 
-    function selectC2(c2) {
-      state.selectedC2 = c2;
-      state.selectedC3 = "全部";
-      renderCategories();
-      renderProducts();
+    function selectCat2(catId) {
+      activeCat2 = catId;
+      activeCat3 = 'ALL';
+      renderCategoryTabs();
+      renderProductGrid();
     }
 
-    function selectC3(c3) {
-      state.selectedC3 = c3;
-      renderCategories();
-      renderProducts();
+    function selectCat3(catId) {
+      activeCat3 = catId;
+      renderCategoryTabs();
+      renderProductGrid();
     }
 
-    function handleSearch(val) {
-      state.searchQuery = val.trim().toLowerCase();
-      renderProducts();
+    function resetStoreFilters() {
+      activeCat1 = 'ALL';
+      activeCat2 = 'ALL';
+      activeCat3 = 'ALL';
+      searchQuery = '';
+      const searchInput = document.getElementById('store-search-input');
+      if (searchInput) searchInput.value = '';
+      document.getElementById('clear-search-btn').classList.add('hidden');
+      renderStorefront();
     }
 
-    function resetFilters() {
-      state.selectedC1 = "全部";
-      state.selectedC2 = "全部";
-      state.selectedC3 = "全部";
-      state.searchQuery = "";
-      const searchInput = document.getElementById('search-input');
-      if (searchInput) searchInput.value = "";
-      renderCategories();
-      renderProducts();
-    }
-
-    function updateBreadcrumb() {
-      const bc = document.getElementById('breadcrumb-display');
-      let parts = [`<span class="cursor-pointer hover:text-salon-goldDark" onclick="selectC1('全部')">全部商品</span>`];
-      if (state.selectedC1 !== "全部") {
-        parts.push(`<span class="text-zinc-400">/</span><span class="font-semibold text-zinc-900 cursor-pointer" onclick="selectC2('全部')">${state.selectedC1}</span>`);
+    function updateActiveBreadcrumb() {
+      const parts = [];
+      if (activeCat1 === 'ALL') {
+        parts.push('全部商品');
+      } else {
+        const c1 = categories.find(c => c.id === activeCat1);
+        if (c1) parts.push(c1.name);
+        if (activeCat2 !== 'ALL') {
+          const c2 = categories.find(c => c.id === activeCat2);
+          if (c2) parts.push(c2.name);
+          if (activeCat3 !== 'ALL') {
+            const c3 = categories.find(c => c.id === activeCat3);
+            if (c3) parts.push(c3.name);
+          }
+        }
       }
-      if (state.selectedC2 !== "全部") {
-        parts.push(`<span class="text-zinc-400">/</span><span class="font-semibold text-zinc-900 cursor-pointer" onclick="selectC3('全部')">${state.selectedC2}</span>`);
+      if (searchQuery) {
+        parts.push(`搜尋「${searchQuery}」`);
       }
-      if (state.selectedC3 !== "全部") {
-        parts.push(`<span class="text-zinc-400">/</span><span class="font-bold text-salon-goldDark">${state.selectedC3}</span>`);
-      }
-      bc.innerHTML = parts.join(' ');
+      document.getElementById('active-breadcrumb').innerHTML = `
+        <span class="w-1.5 h-4 rounded-full avant-gradient inline-block shrink-0"></span>
+        <span class="truncate">${escapeHtml(parts.join(' / '))}</span>
+      `;
     }
 
-    // ==========================================
-    // 5. 渲染商品列表 (顯示雙軌制價格)
-    // ==========================================
-    function renderProducts() {
+    // 搜尋列互動
+    function toggleSearchBar() {
+      const bar = document.getElementById('search-bar-container');
+      bar.classList.toggle('hidden');
+      if (!bar.classList.contains('hidden')) {
+        document.getElementById('store-search-input').focus();
+      }
+    }
+
+    function handleSearchInput(val) {
+      searchQuery = val.trim();
+      const clearBtn = document.getElementById('clear-search-btn');
+      if (searchQuery) {
+        clearBtn.classList.remove('hidden');
+      } else {
+        clearBtn.classList.add('hidden');
+      }
+      updateActiveBreadcrumb();
+      renderProductGrid();
+    }
+
+    function clearSearch() {
+      searchQuery = '';
+      document.getElementById('store-search-input').value = '';
+      document.getElementById('clear-search-btn').classList.add('hidden');
+      updateActiveBreadcrumb();
+      renderProductGrid();
+    }
+
+    // 渲染前台 col-3 商品卡片網格（極簡純白基底，僅顯示 1:1 主圖、商品名稱與 13px 簡述文字，規格保留於點擊後的商品彈窗顯示）
+    function renderProductGrid() {
       const grid = document.getElementById('product-grid');
-      const emptyBox = document.getElementById('empty-products');
-      const countEl = document.getElementById('product-count');
+      const emptyState = document.getElementById('empty-products-state');
 
-      const filtered = PRODUCTS.filter(p => {
-        if (state.selectedC1 !== "全部" && p.c1 !== state.selectedC1) return false;
-        if (state.selectedC2 !== "全部" && p.c2 !== state.selectedC2) return false;
-        if (state.selectedC3 !== "全部" && p.c3 !== state.selectedC3) return false;
-        if (state.searchQuery) {
-          const matchText = `${p.id} ${p.name} ${p.spec} ${p.c1} ${p.c2} ${p.c3}`.toLowerCase();
-          if (!matchText.includes(state.searchQuery)) return false;
+      // 篩選符合三層分類（支援多分類比對）與搜尋關鍵字的商品
+      const filtered = products.filter(p => {
+        if (!productMatchesCategoryFilter(p, activeCat1, activeCat2, activeCat3)) return false;
+        if (searchQuery) {
+          const q = searchQuery.toLowerCase();
+          const matchName = p.name.toLowerCase().includes(q);
+          const matchDesc = (p.description || '').toLowerCase().includes(q);
+          const matchSpecs = (p.specs || []).some(s => s.toLowerCase().includes(q));
+          if (!matchName && !matchDesc && !matchSpecs) return false;
         }
         return true;
       });
 
-      countEl.textContent = filtered.length;
+      document.getElementById('product-count-label').textContent = `共 ${filtered.length} 件`;
 
       if (filtered.length === 0) {
-        grid.innerHTML = "";
-        emptyBox.classList.remove('hidden');
+        grid.innerHTML = '';
+        emptyState.classList.remove('hidden');
         return;
       }
 
-      emptyBox.classList.add('hidden');
-      grid.innerHTML = filtered.map(p => {
-        const hasVariants = Array.isArray(p.variants) && p.variants.length > 0;
-        const activeVariantIdx = hasVariants ? (state.selectedVariants[p.id] ?? 0) : 0;
-        const activeVariant = hasVariants ? p.variants[activeVariantIdx] : null;
-        const displayRetail = activeVariant ? activeVariant.retailPrice : p.retailPrice;
-        const displayPrepaid = activeVariant ? activeVariant.prepaidPrice : p.prepaidPrice;
-        const diff = displayRetail - displayPrepaid;
-        const fallbackUrl = `https://placehold.co/600x600/${p.fallbackColor}/ffffff?text=${encodeURIComponent(p.id)}`;
+      emptyState.classList.add('hidden');
+
+      grid.innerHTML = filtered.map(product => {
         return `
-          <div class="bg-white rounded-xl sm:rounded-2xl border border-zinc-200/90 shadow-xs hover:shadow-md transition flex flex-col overflow-hidden group">
-            <!-- 1:1 正方形比例產品圖片區塊 -->
-            <div class="relative aspect-square w-full bg-zinc-100 overflow-hidden border-b border-zinc-100">
+          <article 
+            onclick="openProductDetail('${product.id}')" 
+            class="group bg-white rounded-2xl p-1.5 border border-black/10 flex flex-col cursor-pointer hover:border-[#E8005F] transition active:scale-[0.98]"
+          >
+            <!-- 4-1: 嚴格 1:1 比例商品主圖（高對比純淨框架，不加過多裝飾干擾商品） -->
+            <div class="w-full aspect-square rounded-xl overflow-hidden bg-white relative">
               <img 
-                src="${p.image}" 
-                alt="${p.name}" 
+                src="${escapeHtml(product.image || PRESET_IMAGES[0])}" 
+                alt="${escapeHtml(product.name)}" 
+                onerror="this.onerror=null;this.src='${PRESET_IMAGES[0]}';"
+                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                 loading="lazy"
-                onerror="this.onerror=null;this.src='${fallbackUrl}';"
-                class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
               />
-              <!-- 圖片上方漸層遮罩確保文字清晰 -->
-              <div class="absolute inset-x-0 top-0 h-14 sm:h-16 bg-gradient-to-b from-black/60 to-transparent pointer-events-none"></div>
-              <div class="absolute inset-x-0 bottom-0 h-12 sm:h-14 bg-gradient-to-t from-black/70 to-transparent pointer-events-none"></div>
-
-              <!-- 左上角貨號 & 右上角促銷標籤 -->
-              <div class="absolute top-2 sm:top-3 inset-x-2 sm:inset-x-3 flex items-center justify-between gap-1">
-                <span class="text-[10px] sm:text-[11px] font-mono font-medium bg-black/55 text-white px-1.5 sm:px-2.5 py-0.5 rounded backdrop-blur-xs">
-                  ${p.id}
-                </span>
-                ${p.badge ? `<span class="text-[10px] sm:text-[11px] font-bold bg-salon-gold text-salon-dark px-1.5 sm:px-2.5 py-0.5 rounded shadow-sm truncate max-w-[72px] sm:max-w-none">${p.badge}</span>` : ''}
-              </div>
-
-              <!-- 左下角三層分類路徑 -->
-              <div class="absolute bottom-2 sm:bottom-2.5 inset-x-2 sm:inset-x-3 flex items-center justify-between">
-                <span class="text-[10px] sm:text-[11px] font-medium text-white/95 truncate drop-shadow-xs">
-                  ${p.c1} &rsaquo; ${p.c2} &rsaquo; ${p.c3}
-                </span>
-              </div>
             </div>
 
-            <!-- 商品資訊與雙軌價格 -->
-            <div class="p-2.5 sm:p-4 flex-1 flex flex-col justify-between space-y-2.5 sm:space-y-4">
-              <div>
-                <h3 class="font-bold text-zinc-900 text-sm sm:text-base leading-snug line-clamp-2 group-hover:text-salon-goldDark transition">
-                  ${p.name}
-                </h3>
-                ${hasVariants ? `
-                  <div class="mt-2">
-                    <label for="variant-select-${p.id}" class="sr-only">選擇規格</label>
-                    <div class="relative">
-                      <select 
-                        id="variant-select-${p.id}"
-                        onchange="selectProductVariant('${p.id}', Number(this.value))"
-                        class="w-full appearance-none bg-zinc-50 hover:bg-zinc-100 border border-zinc-300 text-zinc-900 text-sm font-bold rounded-lg pl-2.5 pr-8 py-1.5 focus:outline-none focus:border-salon-gold transition cursor-pointer">
-                        ${p.variants.map((v, idx) => `
-                          <option value="${idx}" ${idx === activeVariantIdx ? 'selected' : ''}>
-                            規格：${v.label}
-                          </option>
-                        `).join('')}
-                      </select>
-                      <i data-lucide="chevron-down" class="w-4 h-4 text-zinc-500 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                    </div>
-                  </div>
-                ` : `
-                  <p class="text-sm text-zinc-500 mt-1.5 flex items-center gap-1 truncate">
-                    <i data-lucide="package" class="w-3.5 h-3.5 text-zinc-400 shrink-0"></i>
-                    <span class="truncate">${p.spec}</span>
-                  </p>
-                `}
-              </div>
+            <!-- 4-2: 商品名稱（15px）與簡述文字（13px） -->
+            <div class="pt-2 px-0.5 pb-1 flex-1 flex flex-col justify-between">
+              <h3 class="text-[15px] font-bold text-black line-clamp-2 leading-[1.3]">
+                ${escapeHtml(product.name)}
+              </h3>
 
-              <!-- 雙軌價格對比框 (無儲值金時強調零買價，有儲值金時強調儲值價) -->
-              <div class="bg-zinc-50 rounded-lg sm:rounded-xl p-2.5 sm:p-3 border border-zinc-100 space-y-1 sm:space-y-1.5">
-                <div class="flex items-center justify-between text-sm ${state.prepaidBalance === 0 ? 'font-bold text-zinc-900' : 'text-zinc-500'}">
-                  <span>零買價${state.prepaidBalance === 0 ? ' (目前適用)' : ''}：</span>
-                  <span class="${state.prepaidBalance === 0 ? 'font-extrabold text-zinc-900' : 'font-semibold text-zinc-700'}">$${formatNum(displayRetail)}</span>
-                </div>
-                <div class="flex items-center justify-between text-sm ${state.prepaidBalance === 0 ? 'opacity-80' : ''}">
-                  <span class="font-bold text-salon-goldDark flex items-center gap-1">
-                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-                    <span>儲值價：</span>
-                  </span>
-                  <span class="font-extrabold text-zinc-900">
-                    $${formatNum(displayPrepaid)}
-                    <span class="hidden sm:inline text-sm font-normal text-emerald-600 ml-0.5">(省$${formatNum(diff)})</span>
-                  </span>
-                </div>
-              </div>
-
-              <!-- 數量選擇與加入訂購單按鈕 (加大手機版觸控高度與點擊面積) -->
-              ${p.hasColorPicker ? `
-                <div class="pt-1">
-                  <button 
-                    type="button" 
-                    onclick="openColorPickerModal('${p.id}')"
-                    class="w-full min-h-[46px] sm:min-h-[42px] px-3 py-2.5 rounded-xl bg-gradient-to-r from-salon-dark to-zinc-800 text-salon-goldLight border border-salon-gold/50 text-sm font-bold hover:brightness-110 active:scale-[0.98] transition flex items-center justify-center gap-1.5 shadow-sm">
-                    <i data-lucide="palette" class="w-4 h-4 text-salon-gold shrink-0"></i>
-                    <span>挑選 140 色號</span>
-                  </button>
-                </div>
-              ` : `
-                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 pt-1">
-                  <div class="flex items-center justify-between border border-zinc-300 rounded-xl bg-white overflow-hidden">
-                    <button type="button" onclick="adjustCardQty('${p.id}', -1)" class="w-10 h-10 sm:w-8 sm:h-9 flex items-center justify-center text-zinc-700 hover:bg-zinc-100 font-bold text-base">-</button>
-                    <input type="number" id="qty-${p.id}" value="1" min="1" max="999" class="flex-1 sm:w-10 h-10 sm:h-9 text-center text-sm font-bold text-zinc-900 focus:outline-none">
-                    <button type="button" onclick="adjustCardQty('${p.id}', 1)" class="w-10 h-10 sm:w-8 sm:h-9 flex items-center justify-center text-zinc-700 hover:bg-zinc-100 font-bold text-base">+</button>
-                  </div>
-                  <button 
-                    type="button" 
-                    onclick="addToCart('${p.id}')"
-                    class="w-full sm:flex-1 min-h-[46px] sm:min-h-[38px] px-3 py-2.5 sm:py-2 rounded-xl bg-salon-dark text-white text-sm font-bold hover:bg-zinc-800 active:scale-[0.98] transition flex items-center justify-center gap-1.5 shadow-sm">
-                    <i data-lucide="plus" class="w-4 h-4 text-salon-gold shrink-0"></i>
-                    <span>加入訂購單</span>
-                  </button>
-                </div>
-              `}
+              <!-- 簡述文字（13px） -->
+              <p class="mt-1.5 text-[13px] text-brand-muted line-clamp-2 leading-[1.35]">
+                ${escapeHtml(product.description || '專業沙龍級髮品配方')}
+              </p>
             </div>
-          </div>
+          </article>
         `;
       }).join('');
-
-      lucide.createIcons();
     }
 
-    function selectProductVariant(productId, variantIndex) {
-      state.selectedVariants[productId] = variantIndex;
-      renderProducts();
-    }
-
-    function adjustCardQty(productId, delta) {
-      const input = document.getElementById(`qty-${productId}`);
-      if (!input) return;
-      let val = parseInt(input.value, 10) || 1;
-      val = Math.max(1, Math.min(999, val + delta));
-      input.value = val;
-    }
-
-    // ==========================================
-    // 5.5 140 色染膏多色號選色器互動邏輯
-    // ==========================================
-    function openColorPickerModal(productId) {
-      const product = PRODUCTS.find(p => p.id === productId);
+    // ==================== 商品詳情彈窗 ====================
+    function openProductDetail(productId) {
+      const product = products.find(p => p.id === productId);
       if (!product) return;
 
-      state.colorPicker.productId = productId;
-      state.colorPicker.activeGroup = "ALL";
-      state.colorPicker.search = "";
-      state.colorPicker.onlySelected = false;
-      state.colorPicker.drafts = {};
+      const imgEl = document.getElementById('detail-img');
+      imgEl.src = product.image || PRESET_IMAGES[0];
+      imgEl.onerror = function() { this.src = PRESET_IMAGES[0]; };
 
-      // 將購物車中已有的該商品色號數量帶入預填，方便經銷商直接修改或追加
-      state.cart.forEach(item => {
-        if (item.productId === productId && item.colorCode) {
-          state.colorPicker.drafts[item.colorCode] = item.qty;
-        }
-      });
+      document.getElementById('detail-name').textContent = product.name;
+      document.getElementById('detail-desc').textContent = product.description || '無詳細說明';
 
-      document.getElementById('cp-product-title').textContent = state.prepaidBalance === 0
-        ? `${product.name} (無儲值・零買價 $${formatNum(product.retailPrice)}/支)`
-        : `${product.name} (儲值價 $${formatNum(product.prepaidPrice)}/支)`;
-      document.getElementById('cp-search-input').value = "";
+      // 組合所有三層分類路徑（支援多分類標籤顯示）
+      const paths = getProductCategoryPaths(product);
+      const breadcrumbEl = document.getElementById('detail-breadcrumb');
+      if (paths.length > 0) {
+        breadcrumbEl.className = 'flex flex-wrap items-center gap-1.5';
+        breadcrumbEl.innerHTML = paths.map(cp => {
+          const names = getCategoryPathNames(cp.cat1, cp.cat2, cp.cat3);
+          return `<span class="inline-flex items-center px-3 py-1 rounded-lg bg-brand-sand text-[15px] font-semibold text-black border border-black/10">${escapeHtml(names.join(' › '))}</span>`;
+        }).join('');
+      } else {
+        breadcrumbEl.className = 'inline-flex flex-wrap items-center gap-1 px-3 py-1 rounded-lg bg-brand-sand text-[15px] font-semibold text-black';
+        breadcrumbEl.textContent = '未分類商品';
+      }
 
-      renderColorPickerTabs();
-      renderColorPickerGrid();
-      updateColorPickerSummary();
+      // 渲染可切換規格按鈕
+      const specsContainer = document.getElementById('detail-specs');
+      const specs = product.specs && product.specs.length > 0 ? product.specs : ['標準規格'];
+      specsContainer.innerHTML = specs.map((spec, idx) => `
+        <button 
+          type="button" 
+          onclick="selectDetailSpec(this)" 
+          class="detail-spec-pill px-3.5 py-1.5 rounded-xl text-[15px] font-bold border transition ${
+            idx === 0 
+              ? 'bg-black text-white border-black ring-2 ring-[#E8005F]/30' 
+              : 'bg-brand-bg text-black border-black/15 hover:border-[#E8005F]'
+          }"
+        >
+          ${escapeHtml(spec)}
+        </button>
+      `).join('');
 
-      const modal = document.getElementById('color-picker-modal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
+      document.getElementById('product-detail-modal').classList.remove('hidden');
       lucide.createIcons();
     }
 
-    function closeColorPickerModal() {
-      const modal = document.getElementById('color-picker-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
+    function selectDetailSpec(btn) {
+      document.querySelectorAll('.detail-spec-pill').forEach(el => {
+        el.classList.remove('bg-black', 'text-white', 'border-black', 'ring-2', 'ring-[#E8005F]/30');
+        el.classList.add('bg-brand-bg', 'text-black', 'border-black/15');
+      });
+      btn.classList.remove('bg-brand-bg', 'text-black', 'border-black/15');
+      btn.classList.add('bg-black', 'text-white', 'border-black', 'ring-2', 'ring-[#E8005F]/30');
     }
 
-    function selectColorGroup(groupId) {
-      state.colorPicker.activeGroup = groupId;
-      renderColorPickerTabs();
-      renderColorPickerGrid();
+    function closeProductDetailModal() {
+      document.getElementById('product-detail-modal').classList.add('hidden');
     }
 
-    function handleColorSearch(val) {
-      state.colorPicker.search = val.trim().toLowerCase();
-      renderColorPickerGrid();
-    }
-
-    function toggleOnlySelectedColors() {
-      state.colorPicker.onlySelected = !state.colorPicker.onlySelected;
-      const btn = document.getElementById('cp-only-selected-btn');
-      if (state.colorPicker.onlySelected) {
-        btn.className = "px-3 py-2 rounded-lg border border-salon-gold bg-amber-50 text-xs font-bold text-salon-goldDark transition flex items-center gap-1.5";
-      } else {
-        btn.className = "px-3 py-2 rounded-lg border border-zinc-300 bg-white text-xs font-semibold text-zinc-700 hover:bg-zinc-100 transition flex items-center gap-1.5";
+    // ==================== 立即訂購按鈕行為 ====================
+    function triggerOrderAction() {
+      const url = (settings.orderUrl || '').trim();
+      if (!url) {
+        showToast('尚未設定訂購連結，請至管理後台設定');
+        return;
       }
-      renderColorPickerGrid();
+      document.getElementById('order-preview-url').textContent = url;
+      document.getElementById('order-external-link').href = url;
+      document.getElementById('order-redirect-modal').classList.remove('hidden');
+      lucide.createIcons();
     }
 
-    function clearColorDrafts() {
-      state.colorPicker.drafts = {};
-      renderColorPickerGrid();
-      updateColorPickerSummary();
+    function closeOrderRedirectModal() {
+      document.getElementById('order-redirect-modal').classList.add('hidden');
     }
 
-    function renderColorPickerTabs() {
-      const container = document.getElementById('cp-group-tabs');
-      container.innerHTML = DYE_COLOR_GROUPS.map(g => {
-        const isActive = state.colorPicker.activeGroup === g.id;
-        return `
-          <button 
-            type="button" 
-            onclick="selectColorGroup('${g.id}')"
-            class="px-3 py-1.5 rounded-lg text-xs font-bold transition shrink-0 ${
-              isActive 
-                ? 'bg-salon-dark text-salon-goldLight shadow-xs' 
-                : 'bg-white text-zinc-600 border border-zinc-200 hover:bg-zinc-100'
-            }">
-            ${g.label}
-          </button>
-        `;
-      }).join('');
+    // ==================== CMS 管理後台邏輯 ====================
+    function renderCmsDashboard() {
+      populateCmsFilterCat1();
+      renderCmsProductList();
+      renderCmsCategoryTree();
+      loadSettingsToForm();
+      lucide.createIcons();
     }
 
-    function renderColorPickerGrid() {
-      const grid = document.getElementById('cp-swatches-grid');
-      const { activeGroup, search, onlySelected, drafts } = state.colorPicker;
+    function switchCmsTab(tabName) {
+      ['products', 'categories', 'settings'].forEach(t => {
+        const panel = document.getElementById(`cms-panel-${t}`);
+        const btn = document.getElementById(`cms-tab-btn-${t}`);
+        if (t === tabName) {
+          panel.classList.remove('hidden');
+          btn.classList.add('bg-white', 'text-black');
+          btn.classList.remove('text-white/75', 'hover:text-white');
+        } else {
+          panel.classList.add('hidden');
+          btn.classList.remove('bg-white', 'text-black');
+          btn.classList.add('text-white/75', 'hover:text-white');
+        }
+      });
+      if (tabName === 'products') {
+        populateCmsFilterCat1();
+        renderCmsProductList();
+      } else if (tabName === 'categories') {
+        renderCmsCategoryTree();
+      }
+      lucide.createIcons();
+    }
 
-      const filtered = DYE_COLORS_140.filter(c => {
-        if (activeGroup !== "ALL" && c.group !== activeGroup) return false;
-        if (onlySelected && (!drafts[c.code] || drafts[c.code] <= 0)) return false;
-        if (search) {
-          const text = `${c.code} ${c.name}`.toLowerCase();
-          if (!text.includes(search)) return false;
+    // --- Tab 1: 商品管理分類篩選與搜尋 ---
+    function populateCmsFilterCat1() {
+      const sel1 = document.getElementById('cms-filter-cat-1');
+      if (!sel1) return;
+      const l1 = categories.filter(c => c.level === 1);
+      sel1.innerHTML = `<option value="ALL">全部主分類</option>` +
+        l1.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+
+      // 若原先選擇的分類仍存在則保留，否則重設
+      if (cmsFilterCat1 !== 'ALL' && l1.some(c => c.id === cmsFilterCat1)) {
+        sel1.value = cmsFilterCat1;
+      } else {
+        cmsFilterCat1 = 'ALL';
+        sel1.value = 'ALL';
+      }
+      populateCmsFilterCat2();
+    }
+
+    function populateCmsFilterCat2() {
+      const sel2 = document.getElementById('cms-filter-cat-2');
+      if (!sel2) return;
+      const l2 = cmsFilterCat1 !== 'ALL'
+        ? categories.filter(c => c.level === 2 && c.parentId === cmsFilterCat1)
+        : [];
+      sel2.innerHTML = `<option value="ALL">全部子分類</option>` +
+        l2.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+
+      if (cmsFilterCat2 !== 'ALL' && l2.some(c => c.id === cmsFilterCat2)) {
+        sel2.value = cmsFilterCat2;
+      } else {
+        cmsFilterCat2 = 'ALL';
+        sel2.value = 'ALL';
+      }
+      populateCmsFilterCat3();
+    }
+
+    function populateCmsFilterCat3() {
+      const sel3 = document.getElementById('cms-filter-cat-3');
+      if (!sel3) return;
+      const l3 = cmsFilterCat2 !== 'ALL'
+        ? categories.filter(c => c.level === 3 && c.parentId === cmsFilterCat2)
+        : [];
+      sel3.innerHTML = `<option value="ALL">全部細分類</option>` +
+        l3.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+
+      if (cmsFilterCat3 !== 'ALL' && l3.some(c => c.id === cmsFilterCat3)) {
+        sel3.value = cmsFilterCat3;
+      } else {
+        cmsFilterCat3 = 'ALL';
+        sel3.value = 'ALL';
+      }
+    }
+
+    function onCmsFilterCat1Change() {
+      cmsFilterCat1 = document.getElementById('cms-filter-cat-1').value;
+      cmsFilterCat2 = 'ALL';
+      cmsFilterCat3 = 'ALL';
+      populateCmsFilterCat2();
+      renderCmsProductList();
+    }
+
+    function onCmsFilterCat2Change() {
+      cmsFilterCat2 = document.getElementById('cms-filter-cat-2').value;
+      cmsFilterCat3 = 'ALL';
+      populateCmsFilterCat3();
+      renderCmsProductList();
+    }
+
+    function onCmsProductFilterChange() {
+      cmsFilterCat3 = document.getElementById('cms-filter-cat-3').value;
+      cmsSearchQuery = document.getElementById('cms-product-search').value.trim();
+      const clearBtn = document.getElementById('cms-clear-search-btn');
+      if (cmsSearchQuery) {
+        clearBtn.classList.remove('hidden');
+      } else {
+        clearBtn.classList.add('hidden');
+      }
+      renderCmsProductList();
+    }
+
+    function clearCmsProductSearch() {
+      document.getElementById('cms-product-search').value = '';
+      cmsSearchQuery = '';
+      document.getElementById('cms-clear-search-btn').classList.add('hidden');
+      renderCmsProductList();
+    }
+
+    function resetCmsProductFilters() {
+      cmsFilterCat1 = 'ALL';
+      cmsFilterCat2 = 'ALL';
+      cmsFilterCat3 = 'ALL';
+      cmsSearchQuery = '';
+      document.getElementById('cms-product-search').value = '';
+      document.getElementById('cms-clear-search-btn').classList.add('hidden');
+      populateCmsFilterCat1();
+      renderCmsProductList();
+    }
+
+    // --- Tab 1: 商品管理列表 ---
+    function renderCmsProductList() {
+      const listEl = document.getElementById('cms-product-list');
+      const statusBar = document.getElementById('cms-filter-status-bar');
+      const summaryEl = document.getElementById('cms-filter-summary');
+
+      const hasFilter = cmsFilterCat1 !== 'ALL' || cmsFilterCat2 !== 'ALL' || cmsFilterCat3 !== 'ALL' || cmsSearchQuery !== '';
+
+      const filteredProducts = products.filter(p => {
+        if (!productMatchesCategoryFilter(p, cmsFilterCat1, cmsFilterCat2, cmsFilterCat3)) return false;
+        if (cmsSearchQuery) {
+          const q = cmsSearchQuery.toLowerCase();
+          const matchName = p.name.toLowerCase().includes(q);
+          const matchDesc = (p.description || '').toLowerCase().includes(q);
+          const matchSpecs = (p.specs || []).some(s => s.toLowerCase().includes(q));
+          if (!matchName && !matchDesc && !matchSpecs) return false;
         }
         return true;
       });
 
-      if (filtered.length === 0) {
-        grid.innerHTML = `
-          <div class="col-span-full py-12 text-center text-zinc-400">
-            <p class="text-sm font-medium">找不到符合條件的染膏色號</p>
-            <p class="text-xs mt-1">請嘗試清除搜尋字詞或切換其他色系分頁</p>
+      document.getElementById('cms-product-total').textContent = hasFilter
+        ? `顯示 ${filteredProducts.length} / 共 ${products.length} 件商品`
+        : `顯示 ${products.length} 件商品`;
+
+      if (hasFilter) {
+        statusBar.classList.remove('hidden');
+        const activeLabels = [];
+        if (cmsFilterCat1 !== 'ALL') {
+          const path = getCategoryPathNames(
+            cmsFilterCat1,
+            cmsFilterCat2 !== 'ALL' ? cmsFilterCat2 : '',
+            cmsFilterCat3 !== 'ALL' ? cmsFilterCat3 : ''
+          );
+          if (path.length) activeLabels.push(path.join(' › '));
+        }
+        if (cmsSearchQuery) activeLabels.push(`關鍵字「${cmsSearchQuery}」`);
+        summaryEl.textContent = `篩選：${activeLabels.join('，')}`;
+      } else {
+        statusBar.classList.add('hidden');
+      }
+
+      if (filteredProducts.length === 0) {
+        listEl.innerHTML = `
+          <div class="bg-white rounded-2xl p-8 text-center border border-black/10 space-y-2.5">
+            <p class="text-[15px] font-medium text-brand-muted">
+              ${products.length === 0 ? '尚無任何商品，請點擊右上角「新增商品」' : '找不到符合篩選條件的商品'}
+            </p>
+            ${hasFilter ? `<button type="button" onclick="resetCmsProductFilters()" class="px-3.5 py-1.5 rounded-xl bg-black text-white text-[15px] font-semibold">清除篩選條件</button>` : ''}
           </div>
         `;
         return;
       }
 
-      grid.innerHTML = filtered.map(c => {
-        const qty = drafts[c.code] || 0;
-        const isSelected = qty > 0;
+      listEl.innerHTML = filteredProducts.map(p => {
+        const paths = getProductCategoryPaths(p);
+        const catBadgesHtml = paths.length > 0
+          ? paths.map(cp => {
+              const label = getCategoryPathNames(cp.cat1, cp.cat2, cp.cat3).join(' › ');
+              return `<span class="inline-block px-2 py-0.5 rounded-md bg-[#E8005F]/10 text-[#E8005F] text-[15px] font-semibold leading-snug">${escapeHtml(label)}</span>`;
+            }).join(' ')
+          : `<span class="text-[15px] font-medium text-brand-muted">未分類</span>`;
+        const specsText = (p.specs || []).join(' / ');
         return `
-          <div id="swatch-card-${c.code.replace('/', '_')}" class="rounded-xl p-2.5 border transition flex flex-col justify-between gap-2 ${
-            isSelected 
-              ? 'bg-amber-50/70 border-salon-gold shadow-xs' 
-              : 'bg-white border-zinc-200 hover:border-zinc-300'
-          }">
-            <div class="flex items-center gap-2.5">
-              <!-- 髮束模擬色票圓圈 -->
-              <span class="w-8 h-8 rounded-full shrink-0 border border-black/15 shadow-inner" style="background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.35), transparent 60%), ${c.hex};"></span>
-              <div class="min-w-0 flex-1">
-                <div class="font-mono font-extrabold text-sm text-zinc-900 leading-tight">${c.code}</div>
-                <div class="text-[11px] text-zinc-500 truncate mt-0.5">${c.name}</div>
-              </div>
+          <div class="bg-white rounded-2xl p-3 border border-black/10 flex items-center gap-3">
+            <img 
+              src="${escapeHtml(p.image || PRESET_IMAGES[0])}" 
+              alt="${escapeHtml(p.name)}" 
+              onerror="this.onerror=null;this.src='${PRESET_IMAGES[0]}';"
+              class="w-16 h-16 aspect-square rounded-xl object-cover bg-brand-sand shrink-0 border border-black/10"
+            />
+            <div class="flex-1 min-w-0">
+              <div class="flex flex-wrap gap-1 mb-0.5">${catBadgesHtml}</div>
+              <h4 class="text-[16px] font-bold text-black truncate mt-0.5">${escapeHtml(p.name)}</h4>
+              <p class="text-[15px] text-brand-muted truncate mt-0.5">規格：${escapeHtml(specsText || '無')}</p>
             </div>
-
-            <!-- 快捷數量設定列 -->
-            <div class="flex items-center justify-between gap-1 pt-1 border-t border-zinc-100">
-              <div class="flex items-center border border-zinc-300 rounded-lg bg-white overflow-hidden flex-1">
-                <button type="button" onclick="adjustColorDraftQty('${c.code}', -1)" class="w-7 h-7 flex items-center justify-center text-zinc-600 hover:bg-zinc-100 font-bold text-xs">-</button>
-                <input 
-                  type="number" 
-                  min="0" 
-                  max="999" 
-                  value="${qty}" 
-                  onchange="setColorDraftQty('${c.code}', this.value)"
-                  onfocus="this.select()"
-                  class="w-full h-7 text-center text-xs font-extrabold ${isSelected ? 'text-salon-goldDark' : 'text-zinc-700'} focus:outline-none"
-                />
-                <button type="button" onclick="adjustColorDraftQty('${c.code}', 1)" class="w-7 h-7 flex items-center justify-center text-zinc-600 hover:bg-zinc-100 font-bold text-xs">+</button>
-              </div>
-              <button 
-                type="button" 
-                onclick="adjustColorDraftQty('${c.code}', 10)" 
-                title="快速加 10 條"
-                class="px-2 h-7 rounded-lg bg-zinc-100 hover:bg-salon-gold/25 text-zinc-700 hover:text-salon-goldDark text-[11px] font-bold transition shrink-0">
-                +10條
+            <div class="flex flex-col gap-1.5 shrink-0">
+              <button onclick="openProductFormModal('${p.id}')" class="px-3 py-1.5 rounded-lg bg-black hover:bg-[#FF8622] text-[15px] font-semibold text-white transition">
+                編輯
+              </button>
+              <button onclick="requestDeleteProduct('${p.id}')" class="px-3 py-1.5 rounded-lg bg-[#E8005F]/10 hover:bg-[#E8005F] hover:text-white text-[15px] font-semibold text-[#E8005F] transition">
+                刪除
               </button>
             </div>
           </div>
@@ -1525,633 +1630,755 @@
       }).join('');
     }
 
-    function adjustColorDraftQty(code, delta) {
-      const current = state.colorPicker.drafts[code] || 0;
-      const next = Math.max(0, Math.min(999, current + delta));
-      if (next === 0) {
-        delete state.colorPicker.drafts[code];
-      } else {
-        state.colorPicker.drafts[code] = next;
-      }
-      renderColorPickerGrid();
-      updateColorPickerSummary();
+    // --- 商品新增/編輯表單 ---
+    function renderPresetGallery() {
+      const container = document.getElementById('preset-gallery');
+      container.innerHTML = PRESET_IMAGES.map((imgSrc, i) => `
+        <button 
+          type="button" 
+          onclick="selectPresetImage(${i})" 
+          class="aspect-square rounded-xl overflow-hidden border border-brand-border hover:border-brand-ink focus:outline-none transition"
+        >
+          <img src="${imgSrc}" alt="預設圖 ${i + 1}" class="w-full h-full object-cover" />
+        </button>
+      `).join('');
     }
 
-    function setColorDraftQty(code, rawVal) {
-      const next = Math.max(0, Math.min(999, parseInt(rawVal, 10) || 0));
-      if (next === 0) {
-        delete state.colorPicker.drafts[code];
-      } else {
-        state.colorPicker.drafts[code] = next;
-      }
-      renderColorPickerGrid();
-      updateColorPickerSummary();
+    function selectPresetImage(index) {
+      const src = PRESET_IMAGES[index];
+      document.getElementById('form-img-url').value = src;
+      updateFormImgPreview(src);
     }
 
-    function updateColorPickerSummary() {
-      const product = PRODUCTS.find(p => p.id === state.colorPicker.productId);
-      const entries = Object.entries(state.colorPicker.drafts).filter(([_, q]) => q > 0);
-      const colorCount = entries.length;
-      const totalQty = entries.reduce((sum, [_, q]) => sum + q, 0);
-      const unitPrice = product ? (state.prepaidBalance === 0 ? product.retailPrice : product.prepaidPrice) : 0;
-      const subTotal = totalQty * unitPrice;
-
-      document.getElementById('cp-selected-type-count').textContent = colorCount;
-      document.getElementById('cp-summary-colors').textContent = colorCount;
-      document.getElementById('cp-summary-qty').textContent = totalQty;
-      document.getElementById('cp-summary-subtotal').textContent = formatNum(subTotal);
-
-      const addBtn = document.getElementById('cp-add-cart-btn');
-      addBtn.disabled = totalQty === 0;
+    function updateFormImgPreview(url) {
+      const preview = document.getElementById('form-img-preview');
+      preview.src = url.trim() || PRESET_IMAGES[0];
+      preview.onerror = function() { this.src = PRESET_IMAGES[0]; };
     }
 
-    function confirmAddColorsToCart() {
-      const { productId, drafts } = state.colorPicker;
-      const product = PRODUCTS.find(p => p.id === productId);
-      if (!product) return;
-
-      // 先移除購物車中原本同商品的舊色號紀錄，再依照最新挑選結果整批寫入
-      state.cart = state.cart.filter(item => item.productId !== productId);
-
-      let addedColors = 0;
-      let addedQty = 0;
-      Object.entries(drafts).forEach(([code, qty]) => {
-        if (qty > 0) {
-          const colorMeta = DYE_COLORS_140.find(c => c.code === code);
-          state.cart.push({
-            productId,
-            colorCode: code,
-            colorName: colorMeta ? colorMeta.name : code,
-            colorHex: colorMeta ? colorMeta.hex : "#52525b",
-            qty
-          });
-          addedColors++;
-          addedQty += qty;
-        }
-      });
-
-      closeColorPickerModal();
-      renderCart();
-      showToast(`已更新「${product.name}」共 ${addedColors} 色 / ${addedQty} 支至訂購單`);
-    }
-
-    // ==========================================
-    // 6. 購物車操作與核心雙軌計價引擎
-    // ==========================================
-    function addToCart(productId) {
-      const input = document.getElementById(`qty-${productId}`);
-      const qtyToAdd = Math.max(1, parseInt(input ? input.value : 1, 10) || 1);
-      const product = PRODUCTS.find(p => p.id === productId);
-      if (!product) return;
-
-      const hasVariants = Array.isArray(product.variants) && product.variants.length > 0;
-      const activeVariantIdx = hasVariants ? (state.selectedVariants[productId] ?? 0) : 0;
-      const activeVariant = hasVariants ? product.variants[activeVariantIdx] : null;
-      const variantLabel = activeVariant ? activeVariant.label : "";
-      const unitRetailPrice = activeVariant ? activeVariant.retailPrice : product.retailPrice;
-      const unitPrepaidPrice = activeVariant ? activeVariant.prepaidPrice : product.prepaidPrice;
-
-      const existing = state.cart.find(item => 
-        item.productId === productId && 
-        !item.colorCode && 
-        (item.variantLabel || "") === variantLabel
-      );
-
-      if (existing) {
-        existing.qty += qtyToAdd;
-      } else {
-        state.cart.push({ 
-          productId, 
-          variantLabel, 
-          unitRetailPrice, 
-          unitPrepaidPrice, 
-          qty: qtyToAdd 
-        });
-      }
-
-      if (input) input.value = 1;
-      renderCart();
-      const specText = variantLabel ? ` (${variantLabel})` : "";
-      showToast(`已加入「${product.name}${specText}」x ${qtyToAdd}`);
-    }
-
-    function updateCartQty(productId, delta, colorCode = "", variantLabel = "") {
-      const idx = state.cart.findIndex(item => 
-        item.productId === productId && 
-        (item.colorCode || "") === (colorCode || "") &&
-        (item.variantLabel || "") === (variantLabel || "")
-      );
-      if (idx === -1) return;
-
-      state.cart[idx].qty += delta;
-      if (state.cart[idx].qty <= 0) {
-        state.cart.splice(idx, 1);
-      }
-      renderCart();
-    }
-
-    function clearCart() {
-      if (state.cart.length === 0) return;
-      state.cart = [];
-      renderCart();
-      showToast("已清空訂購單");
-    }
-
-    // 計算購物車狀態與計價結果：
-    // 1. 無儲值金 ($0)：整筆以【商家零買價】計價，可直接透過信用卡或 ATM 虛擬帳號結帳
-    // 2. 有儲值金且餘額充足 (餘額 >= 儲值價總額)：以【儲值優惠價】全額扣款
-    // 3. 有儲值金但餘額不足 (0 < 餘額 < 儲值價總額)：禁止負值扣款，強迫先再儲值才能訂購
-    function getCartCalculation() {
-      let totalQty = 0;
-      let retailTotal = 0;
-      let prepaidTotal = 0;
-
-      const detailedItems = state.cart.map(item => {
-        const product = PRODUCTS.find(p => p.id === item.productId);
-        const unitRetail = item.unitRetailPrice ?? product.retailPrice;
-        const unitPrepaid = item.unitPrepaidPrice ?? product.prepaidPrice;
-        totalQty += item.qty;
-        retailTotal += unitRetail * item.qty;
-        prepaidTotal += unitPrepaid * item.qty;
-        return {
-          ...item,
-          product,
-          unitRetail,
-          unitPrepaid
-        };
-      });
-
-      const isEmpty = detailedItems.length === 0;
-      const isZeroPrepaidMode = !isEmpty && state.prepaidBalance === 0;
-      const canUsePrepaid = !isEmpty && state.prepaidBalance > 0 && (state.prepaidBalance >= prepaidTotal);
-      const isInsufficient = !isEmpty && state.prepaidBalance > 0 && (state.prepaidBalance < prepaidTotal);
-      const shortage = isInsufficient ? (prepaidTotal - state.prepaidBalance) : 0;
-      const finalTotal = isZeroPrepaidMode ? retailTotal : prepaidTotal;
-      const savings = retailTotal - prepaidTotal;
-
-      return {
-        detailedItems,
-        totalQty,
-        retailTotal,
-        prepaidTotal,
-        isEmpty,
-        isZeroPrepaidMode,
-        canUsePrepaid,
-        isInsufficient,
-        shortage,
-        finalTotal,
-        savings
+    function handleImageFileUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const base64 = e.target.result;
+        document.getElementById('form-img-url').value = base64;
+        updateFormImgPreview(base64);
+        showToast('圖片已成功載入');
       };
+      reader.readAsDataURL(file);
     }
 
-    function renderCart() {
-      const calc = getCartCalculation();
-      const container = document.getElementById('cart-items-container');
-      const banner = document.getElementById('pricing-status-banner');
-      const checkoutBtn = document.getElementById('btn-open-checkout');
-      const checkoutBtnText = document.getElementById('btn-checkout-text');
+    function openProductFormModal(productId = null) {
+      const isEdit = Boolean(productId);
+      document.getElementById('product-form-title').textContent = isEdit ? '編輯商品資訊' : '上架新商品';
+      document.getElementById('form-product-id').value = productId || '';
 
-      // 更新數量徽章
-      document.getElementById('cart-total-qty').textContent = `${calc.totalQty} 件`;
-      document.getElementById('mobile-cart-badge').textContent = calc.totalQty;
+      // 重設多選分類下拉選單狀態
+      closeMultiCatDropdown();
+      const multiSearchInput = document.getElementById('form-multi-cat-search');
+      if (multiSearchInput) multiSearchInput.value = '';
 
-      // 更新狀態橫幅 (Banner)
-      if (calc.isEmpty) {
-        banner.className = "px-4 py-3 text-xs border-b bg-zinc-100 text-zinc-600 border-zinc-200";
-        banner.innerHTML = `
-          <div class="flex items-center gap-2">
-            <i data-lucide="info" class="w-4 h-4 text-zinc-400 shrink-0"></i>
-            <span>${state.prepaidBalance === 0 
-              ? '目前帳戶無儲值金，商品將以<strong>【商家零買價】</strong>計算並可使用信用卡／ATM結帳。' 
-              : `目前訂購單尚無商品，帳戶儲值餘額為 <strong>$${formatNum(state.prepaidBalance)}</strong>。`}</span>
-          </div>
-        `;
-      } else if (calc.canUsePrepaid) {
-        banner.className = "px-4 py-3 text-xs border-b bg-emerald-50 text-emerald-900 border-emerald-200";
-        banner.innerHTML = `
-          <div class="flex items-start gap-2">
-            <i data-lucide="badge-check" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"></i>
-            <div>
-              <div class="font-bold text-emerald-800">儲值金充足！可直接扣款並享【儲值優惠價】</div>
-              <div class="text-[11px] text-emerald-700 mt-0.5">本單共為您省下 $${formatNum(calc.savings)} 採購成本。</div>
-            </div>
-          </div>
-        `;
-      } else if (calc.isZeroPrepaidMode) {
-        banner.className = "px-4 py-3 text-xs border-b bg-zinc-100 text-zinc-800 border-zinc-200";
-        banner.innerHTML = `
-          <div class="flex items-start gap-2">
-            <i data-lucide="shopping-bag" class="w-4 h-4 text-zinc-700 shrink-0 mt-0.5"></i>
-            <div>
-              <div class="font-bold text-zinc-900">無儲值帳戶・目前以【商家零買價】計算</div>
-              <div class="text-sm text-zinc-600 mt-0.5">可直接選擇下方信用卡或 ATM 虛擬帳號完成結帳。</div>
-            </div>
-          </div>
-        `;
+      if (isEdit) {
+        const p = products.find(item => item.id === productId);
+        if (!p) return;
+        document.getElementById('form-product-name').value = p.name;
+        document.getElementById('form-product-desc').value = p.description || '';
+        document.getElementById('form-img-url').value = p.image || PRESET_IMAGES[0];
+        updateFormImgPreview(p.image || PRESET_IMAGES[0]);
+
+        currentFormCategories = getProductCategoryPaths(p).map(cp => ({ ...cp }));
+        currentFormSpecs = [...(p.specs || [])];
       } else {
-        banner.className = "px-4 py-3 text-xs border-b bg-red-50 text-red-950 border-red-200";
-        banner.innerHTML = `
-          <div class="flex items-start gap-2">
-            <i data-lucide="alert-octagon" class="w-4 h-4 text-red-600 shrink-0 mt-0.5"></i>
-            <div>
-              <div class="font-bold text-red-900">儲值金餘額不足 (尚差 $${formatNum(calc.shortage)})</div>
-              <div class="text-[11px] text-red-800 mt-0.5">
-                本筆訂購金額超過目前儲值金，需<strong>先完成預付儲值</strong>後才可送出訂單。
+        document.getElementById('form-product-name').value = '';
+        document.getElementById('form-product-desc').value = '';
+        document.getElementById('form-img-url').value = PRESET_IMAGES[0];
+        updateFormImgPreview(PRESET_IMAGES[0]);
+
+        currentFormCategories = [];
+        currentFormSpecs = ['300ml'];
+      }
+
+      document.getElementById('form-spec-input').value = '';
+      renderMultiCatDropdownOptions('');
+      renderFormCategoriesList();
+      renderFormSpecsList();
+      document.getElementById('product-form-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeProductFormModal() {
+      closeMultiCatDropdown();
+      document.getElementById('product-form-modal').classList.add('hidden');
+    }
+
+    // 取得所有可選三層分類路徑清單（供 Select Multiple Dropdown 使用）
+    function getAllSelectableCategoryPaths() {
+      const result = [];
+      const l1Cats = categories.filter(c => c.level === 1);
+      l1Cats.forEach(c1 => {
+        result.push({
+          cat1: c1.id,
+          cat2: '',
+          cat3: '',
+          level: 1,
+          label: c1.name
+        });
+        const l2Cats = categories.filter(c => c.level === 2 && c.parentId === c1.id);
+        l2Cats.forEach(c2 => {
+          result.push({
+            cat1: c1.id,
+            cat2: c2.id,
+            cat3: '',
+            level: 2,
+            label: `${c1.name} › ${c2.name}`
+          });
+          const l3Cats = categories.filter(c => c.level === 3 && c.parentId === c2.id);
+          l3Cats.forEach(c3 => {
+            result.push({
+              cat1: c1.id,
+              cat2: c2.id,
+              cat3: c3.id,
+              level: 3,
+              label: `${c1.name} › ${c2.name} › ${c3.name}`
+            });
+          });
+        });
+      });
+      return result;
+    }
+
+    function toggleMultiCatDropdown(event) {
+      if (event) event.stopPropagation();
+      const dropdown = document.getElementById('form-multi-cat-dropdown');
+      const arrow = document.getElementById('form-multi-cat-arrow');
+      const isHidden = dropdown.classList.contains('hidden');
+      if (isHidden) {
+        renderMultiCatDropdownOptions(document.getElementById('form-multi-cat-search').value || '');
+        dropdown.classList.remove('hidden');
+        if (arrow) arrow.classList.add('rotate-180');
+      } else {
+        closeMultiCatDropdown();
+      }
+    }
+
+    function closeMultiCatDropdown() {
+      const dropdown = document.getElementById('form-multi-cat-dropdown');
+      const arrow = document.getElementById('form-multi-cat-arrow');
+      if (dropdown) dropdown.classList.add('hidden');
+      if (arrow) arrow.classList.remove('rotate-180');
+    }
+
+    function isCategoryPathSelected(cat1, cat2, cat3) {
+      return currentFormCategories.some(
+        cp => cp.cat1 === cat1 && (cp.cat2 || '') === (cat2 || '') && (cp.cat3 || '') === (cat3 || '')
+      );
+    }
+
+    function toggleFormCategoryOption(cat1, cat2, cat3) {
+      const idx = currentFormCategories.findIndex(
+        cp => cp.cat1 === cat1 && (cp.cat2 || '') === (cat2 || '') && (cp.cat3 || '') === (cat3 || '')
+      );
+      if (idx !== -1) {
+        currentFormCategories.splice(idx, 1);
+      } else {
+        currentFormCategories.push({ cat1, cat2: cat2 || '', cat3: cat3 || '' });
+      }
+      renderMultiCatDropdownOptions(document.getElementById('form-multi-cat-search').value || '');
+      renderFormCategoriesList();
+    }
+
+    function renderMultiCatDropdownOptions(filterKeyword = '') {
+      const optionsContainer = document.getElementById('form-multi-cat-options');
+      if (!optionsContainer) return;
+
+      const keyword = filterKeyword.trim().toLowerCase();
+      const allPaths = getAllSelectableCategoryPaths().filter(item =>
+        !keyword || item.label.toLowerCase().includes(keyword)
+      );
+
+      if (allPaths.length === 0) {
+        optionsContainer.innerHTML = `
+          <div class="p-4 text-center text-[15px] text-brand-muted">找不到相符的分類項目</div>
+        `;
+        return;
+      }
+
+      optionsContainer.innerHTML = allPaths.map(item => {
+        const checked = isCategoryPathSelected(item.cat1, item.cat2, item.cat3);
+        const levelBadge = item.level === 1
+          ? '<span class="px-1.5 py-0.2 rounded bg-black text-white text-[15px] font-bold shrink-0">L1</span>'
+          : item.level === 2
+            ? '<span class="px-1.5 py-0.2 rounded bg-[#E8005F]/15 text-[#E8005F] text-[15px] font-bold shrink-0">L2</span>'
+            : '<span class="px-1.5 py-0.2 rounded bg-[#FF8622]/15 text-[#FF8622] text-[15px] font-bold shrink-0">L3</span>';
+
+        return `
+          <label 
+            onclick="event.preventDefault(); toggleFormCategoryOption('${item.cat1}', '${item.cat2}', '${item.cat3}')"
+            class="flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl cursor-pointer transition select-none ${
+              checked ? 'bg-[#E8005F]/8 text-black font-bold' : 'hover:bg-brand-bg text-black font-medium'
+            }"
+          >
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition ${
+                checked ? 'bg-[#E8005F] border-[#E8005F] text-white' : 'bg-white border-black/30'
+              }">
+                ${checked ? '✓' : ''}
+              </span>
+              ${levelBadge}
+              <span class="text-[15px] truncate">${escapeHtml(item.label)}</span>
+            </div>
+          </label>
+        `;
+      }).join('');
+    }
+
+    function removeFormCategoryPath(index) {
+      currentFormCategories.splice(index, 1);
+      renderMultiCatDropdownOptions(document.getElementById('form-multi-cat-search')?.value || '');
+      renderFormCategoriesList();
+    }
+
+    function renderFormCategoriesList() {
+      const container = document.getElementById('form-selected-categories-list');
+      const countEl = document.getElementById('form-multi-cat-count');
+      const placeholderEl = document.getElementById('form-multi-cat-placeholder');
+
+      if (countEl) {
+        countEl.textContent = `已選 ${currentFormCategories.length} 項`;
+      }
+
+      if (currentFormCategories.length === 0) {
+        if (placeholderEl) {
+          placeholderEl.textContent = '請點選並勾選所屬分類（可複選）...';
+          placeholderEl.classList.add('text-brand-muted');
+          placeholderEl.classList.remove('text-black', 'font-semibold');
+        }
+        container.innerHTML = `<span class="text-[15px] text-brand-muted">尚未勾選任何分類</span>`;
+        return;
+      }
+
+      if (placeholderEl) {
+        const previewLabels = currentFormCategories.map(cp => getCategoryPathNames(cp.cat1, cp.cat2, cp.cat3).join(' › '));
+        placeholderEl.textContent = previewLabels.join('、');
+        placeholderEl.classList.remove('text-brand-muted');
+        placeholderEl.classList.add('text-black', 'font-semibold');
+      }
+
+      container.innerHTML = currentFormCategories.map((cp, idx) => {
+        const pathLabel = getCategoryPathNames(cp.cat1, cp.cat2, cp.cat3).join(' › ');
+        return `
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white border border-[#E8005F]/40 text-[15px] font-bold text-black shadow-2xs">
+            <span>${escapeHtml(pathLabel)}</span>
+            <button type="button" onclick="removeFormCategoryPath(${idx})" class="text-brand-muted hover:text-[#E8005F] ml-0.5 font-bold" title="移除此分類">
+              ×
+            </button>
+          </span>
+        `;
+      }).join('');
+    }
+
+    function addFormSpec() {
+      const input = document.getElementById('form-spec-input');
+      const val = input.value.trim();
+      if (!val) return;
+      if (!currentFormSpecs.includes(val)) {
+        currentFormSpecs.push(val);
+      }
+      input.value = '';
+      renderFormSpecsList();
+    }
+
+    function removeFormSpec(index) {
+      currentFormSpecs.splice(index, 1);
+      renderFormSpecsList();
+    }
+
+    function renderFormSpecsList() {
+      const container = document.getElementById('form-specs-list');
+      if (currentFormSpecs.length === 0) {
+        container.innerHTML = `<span class="text-[15px] text-brand-muted">尚未新增規格，請於上方輸入並點擊「+ 新增」</span>`;
+        return;
+      }
+      container.innerHTML = currentFormSpecs.map((spec, idx) => `
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-brand-sand border-l-2 border-[#FF8622] text-[15px] font-bold text-black">
+          <span>${escapeHtml(spec)}</span>
+          <button type="button" onclick="removeFormSpec(${idx})" class="text-brand-muted hover:text-[#E8005F] ml-0.5 font-bold" title="移除規格">
+            ×
+          </button>
+        </span>
+      `).join('');
+    }
+
+    function handleSaveProduct(event) {
+      event.preventDefault();
+      const id = document.getElementById('form-product-id').value;
+      const name = document.getElementById('form-product-name').value.trim();
+      const description = document.getElementById('form-product-desc').value.trim();
+      const image = document.getElementById('form-img-url').value.trim() || PRESET_IMAGES[0];
+
+      if (currentFormCategories.length === 0) {
+        showToast('請至少勾選一項所屬商品分類');
+        return;
+      }
+
+      // 若輸入框內還有尚未按新增的規格文字，一併自動加入
+      const pendingSpec = document.getElementById('form-spec-input').value.trim();
+      if (pendingSpec && !currentFormSpecs.includes(pendingSpec)) {
+        currentFormSpecs.push(pendingSpec);
+      }
+
+      if (currentFormSpecs.length === 0) {
+        showToast('請至少新增一項商品規格（例如：300ml）');
+        return;
+      }
+
+      const primaryCat = currentFormCategories[0];
+      const productPayload = {
+        id: id || ('prod_' + Date.now()),
+        name,
+        cat1: primaryCat.cat1,
+        cat2: primaryCat.cat2 || '',
+        cat3: primaryCat.cat3 || '',
+        categoryPaths: currentFormCategories.map(cp => ({ ...cp })),
+        specs: [...currentFormSpecs],
+        description,
+        image
+      };
+
+      if (id) {
+        const idx = products.findIndex(p => p.id === id);
+        if (idx !== -1) {
+          products[idx] = productPayload;
+        }
+        showToast('商品資訊已更新');
+      } else {
+        products.unshift(productPayload);
+        showToast('新商品已成功上架');
+      }
+
+      saveProducts();
+      closeProductFormModal();
+      renderCmsProductList();
+    }
+
+    function requestDeleteProduct(productId) {
+      const target = products.find(p => p.id === productId);
+      if (!target) return;
+
+      openConfirmDialog(
+        '刪除商品',
+        `確定要刪除「${target.name}」嗎？此操作無法復原。`,
+        () => {
+          products = products.filter(p => p.id !== productId);
+          saveProducts();
+          renderCmsProductList();
+          showToast('商品已刪除');
+        }
+      );
+    }
+
+    // --- Tab 2: 三層分類樹狀管理（支援滑鼠拖拉排序） ---
+    function handleCatDragStart(event, catId, level, parentId) {
+      event.stopPropagation();
+      draggedCatId = catId;
+      draggedCatLevel = level;
+      draggedCatParentId = parentId || null;
+      event.dataTransfer.effectAllowed = 'move';
+      event.dataTransfer.setData('text/plain', catId);
+      const targetEl = event.currentTarget;
+      setTimeout(() => {
+        if (targetEl) targetEl.classList.add('dragging-item');
+      }, 0);
+    }
+
+    function handleCatDragOver(event, targetId, level, parentId) {
+      event.stopPropagation();
+      const normParent = parentId || null;
+      // 僅允許同層級且同上層分類的項目之間排序
+      if (!draggedCatId || draggedCatId === targetId) return;
+      if (draggedCatLevel !== level || draggedCatParentId !== normParent) return;
+
+      event.preventDefault();
+      event.dataTransfer.dropEffect = 'move';
+
+      const rect = event.currentTarget.getBoundingClientRect();
+      const isTopHalf = (event.clientY - rect.top) < rect.height / 2;
+
+      event.currentTarget.classList.remove('drag-over-top', 'drag-over-bottom');
+      event.currentTarget.classList.add(isTopHalf ? 'drag-over-top' : 'drag-over-bottom');
+    }
+
+    function handleCatDragLeave(event) {
+      event.stopPropagation();
+      event.currentTarget.classList.remove('drag-over-top', 'drag-over-bottom');
+    }
+
+    function handleCatDrop(event, targetId, level, parentId) {
+      event.stopPropagation();
+      event.preventDefault();
+      const el = event.currentTarget;
+      const isTopHalf = el.classList.contains('drag-over-top');
+      el.classList.remove('drag-over-top', 'drag-over-bottom');
+
+      const normParent = parentId || null;
+      if (!draggedCatId || draggedCatId === targetId) return;
+      if (draggedCatLevel !== level || draggedCatParentId !== normParent) return;
+
+      const fromIdx = categories.findIndex(c => c.id === draggedCatId);
+      if (fromIdx === -1) return;
+
+      const [movedItem] = categories.splice(fromIdx, 1);
+      let toIdx = categories.findIndex(c => c.id === targetId);
+      if (toIdx === -1) {
+        categories.push(movedItem);
+      } else {
+        if (!isTopHalf) toIdx += 1;
+        categories.splice(toIdx, 0, movedItem);
+      }
+
+      saveCategories();
+      renderCmsCategoryTree();
+      showToast('分類順序已更新');
+    }
+
+    function handleCatDragEnd(event) {
+      event.stopPropagation();
+      draggedCatId = null;
+      draggedCatLevel = null;
+      draggedCatParentId = null;
+      document.querySelectorAll('.dragging-item, .drag-over-top, .drag-over-bottom').forEach(node => {
+        node.classList.remove('dragging-item', 'drag-over-top', 'drag-over-bottom');
+      });
+    }
+
+    function renderCmsCategoryTree() {
+      const container = document.getElementById('cms-category-tree');
+      const l1Cats = categories.filter(c => c.level === 1);
+
+      if (l1Cats.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl p-6 text-center border border-black/10">
+            <p class="text-[15px] text-brand-muted">目前尚無任何分類，請點擊右上角「新增主類」</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = l1Cats.map((c1, idx1) => {
+        const l1BadgeLabel = `L${idx1 + 1}`;
+        const l2Cats = categories.filter(c => c.level === 2 && c.parentId === c1.id);
+
+        const l2Html = l2Cats.map(c2 => {
+          const l3Cats = categories.filter(c => c.level === 3 && c.parentId === c2.id);
+
+          const l3Html = l3Cats.map(c3 => `
+            <div 
+              draggable="true"
+              ondragstart="handleCatDragStart(event, '${c3.id}', 3, '${c2.id}')"
+              ondragover="handleCatDragOver(event, '${c3.id}', 3, '${c2.id}')"
+              ondragleave="handleCatDragLeave(event)"
+              ondrop="handleCatDrop(event, '${c3.id}', 3, '${c2.id}')"
+              ondragend="handleCatDragEnd(event)"
+              class="flex items-center justify-between pl-2.5 pr-2 py-2 bg-brand-bg rounded-xl border border-black/10 transition select-none"
+            >
+              <div class="flex items-center gap-1.5 text-[15px] text-black min-w-0">
+                <span class="cursor-grab active:cursor-grabbing text-brand-muted hover:text-[#FF8622] px-0.5 font-mono" title="按住拖拉調整順序">⋮⋮</span>
+                <span class="text-[#FF8622] font-bold">└</span>
+                <span class="truncate font-medium">${escapeHtml(c3.name)}</span>
+                <span class="text-[15px] px-1.5 py-0.2 bg-white border border-black/10 rounded text-black/70 shrink-0">細類</span>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button onclick="openCategoryModal('edit', '${c3.id}', 3)" class="p-1.5 text-black/70 hover:text-black" title="編輯">
+                  <i data-lucide="pencil" class="w-4 h-4"></i>
+                </button>
+                <button onclick="requestDeleteCategory('${c3.id}')" class="p-1.5 text-[#E8005F]/80 hover:text-[#E8005F]" title="刪除">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
               </div>
             </div>
-          </div>
-        `;
-      }
-
-      // 渲染購物車品項列表
-      if (calc.isEmpty) {
-        container.innerHTML = `
-          <div class="py-12 text-center text-zinc-400">
-            <i data-lucide="shopping-cart" class="w-10 h-10 mx-auto mb-2 opacity-40"></i>
-            <p class="text-sm">訂購單目前是空的</p>
-            <p class="text-xs mt-1">請從左側選擇沙龍商品加入採購</p>
-          </div>
-        `;
-      } else {
-        container.innerHTML = calc.detailedItems.map(item => {
-          const p = item.product;
-          const activeUnitPrice = calc.isZeroPrepaidMode ? item.unitRetail : item.unitPrepaid;
-          const subTotal = activeUnitPrice * item.qty;
-          const cCode = item.colorCode || "";
-          const vLabel = item.variantLabel || "";
+          `).join('');
 
           return `
-            <div class="py-3.5 flex items-start justify-between gap-3">
-              <div class="flex-1 min-w-0">
-                <div class="flex flex-wrap items-center gap-1.5">
-                  <span class="text-sm font-mono text-zinc-400">${p.id}</span>
-                  ${vLabel ? `
-                    <span class="inline-flex items-center px-2 py-0.5 rounded bg-salon-dark text-salon-goldLight text-sm font-bold">
-                      ${vLabel}
-                    </span>
-                  ` : ''}
-                  ${cCode ? `
-                    <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-zinc-100 border border-zinc-200 text-sm font-mono font-bold text-zinc-800">
-                      <span class="w-2.5 h-2.5 rounded-full border border-black/20" style="background-color: ${item.colorHex || '#52525b'};"></span>
-                      ${cCode} ${item.colorName || ''}
-                    </span>
-                  ` : ''}
+            <div 
+              draggable="true"
+              ondragstart="handleCatDragStart(event, '${c2.id}', 2, '${c1.id}')"
+              ondragover="handleCatDragOver(event, '${c2.id}', 2, '${c1.id}')"
+              ondragleave="handleCatDragLeave(event)"
+              ondrop="handleCatDrop(event, '${c2.id}', 2, '${c1.id}')"
+              ondragend="handleCatDragEnd(event)"
+              class="pl-3 border-l-2 border-[#E8005F] space-y-2 transition select-none"
+            >
+              <div class="flex items-center justify-between bg-brand-sand px-2.5 py-2 rounded-xl gap-1">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span class="cursor-grab active:cursor-grabbing text-brand-muted hover:text-[#E8005F] px-0.5 font-mono text-[15px]" title="按住拖拉調整順序">⋮⋮</span>
+                  <span class="text-[15px] font-bold text-black truncate">${escapeHtml(c2.name)}</span>
+                  <span class="text-[15px] px-1.5 py-0.2 bg-white rounded-md text-[#E8005F] font-bold shrink-0">子類</span>
                 </div>
-                <div class="text-sm font-bold text-zinc-900 truncate mt-0.5">${p.name}</div>
-                <div class="mt-1 flex items-center gap-2 text-sm">
-                  <span class="font-bold ${calc.isZeroPrepaidMode ? 'text-zinc-900' : 'text-salon-goldDark'}">
-                    $${formatNum(activeUnitPrice)}
-                  </span>
-                  ${calc.isZeroPrepaidMode 
-                    ? `<span class="text-sm text-zinc-400">(儲值價 $${formatNum(item.unitPrepaid)})</span>`
-                    : `<span class="text-sm line-through text-zinc-400">$${formatNum(item.unitRetail)}</span>`
-                  }
-                  ${cCode ? `<button type="button" onclick="openColorPickerModal('${p.id}')" class="text-sm text-blue-600 hover:underline ml-1">重選色號</button>` : ''}
-                </div>
-              </div>
-
-              <div class="flex flex-col items-end gap-1.5">
-                <div class="text-sm font-extrabold text-zinc-900">$${formatNum(subTotal)}</div>
-                <div class="flex items-center border border-zinc-200 rounded-md bg-zinc-50">
-                  <button onclick="updateCartQty('${p.id}', -1, '${cCode}', '${vLabel}')" class="w-7 h-7 flex items-center justify-center text-zinc-600 hover:bg-zinc-200 text-sm font-bold">-</button>
-                  <span class="w-7 text-center text-sm font-bold">${item.qty}</span>
-                  <button onclick="updateCartQty('${p.id}', 1, '${cCode}', '${vLabel}')" class="w-7 h-7 flex items-center justify-center text-zinc-600 hover:bg-zinc-200 text-sm font-bold">+</button>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button onclick="openCategoryModal('add', '${c2.id}', 3)" class="px-2 py-1 rounded-lg bg-white text-[15px] font-bold text-black border border-black/15 hover:border-[#FF8622]">
+                    + 細類
+                  </button>
+                  <button onclick="openCategoryModal('edit', '${c2.id}', 2)" class="p-1.5 text-black/70 hover:text-black">
+                    <i data-lucide="pencil" class="w-4 h-4"></i>
+                  </button>
+                  <button onclick="requestDeleteCategory('${c2.id}')" class="p-1.5 text-[#E8005F]/80 hover:text-[#E8005F]">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                  </button>
                 </div>
               </div>
+              ${l3Html ? `<div class="space-y-1.5 pl-2">${l3Html}</div>` : ''}
             </div>
           `;
         }).join('');
-      }
 
-      // 更新底部金額統計
-      document.getElementById('summary-retail-total').textContent = `$${formatNum(calc.retailTotal)}`;
-      document.getElementById('summary-prepaid-total').textContent = `$${formatNum(calc.prepaidTotal)}`;
-      
-      const savingsRow = document.getElementById('savings-row');
-      const activeBadge = document.getElementById('active-price-badge');
-      const payPrepaidBox = document.getElementById('payment-mode-prepaid');
-      const payRetailBox = document.getElementById('payment-mode-retail');
-      const payInsufficientBox = document.getElementById('payment-mode-insufficient');
-
-      if (calc.isEmpty) {
-        savingsRow.classList.add('hidden');
-        activeBadge.classList.add('hidden');
-        payPrepaidBox.classList.add('hidden');
-        payRetailBox.classList.add('hidden');
-        payInsufficientBox.classList.add('hidden');
-        document.getElementById('summary-final-total').textContent = '$0';
-        checkoutBtn.disabled = true;
-        checkoutBtnText.textContent = "確認訂購單並填寫出貨資訊";
-      } else if (calc.isZeroPrepaidMode) {
-        // 無儲值金：以商家零買價結算，開放信用卡或 ATM 虛擬帳號直接結帳
-        activeBadge.classList.remove('hidden');
-        savingsRow.classList.add('hidden');
-        document.getElementById('summary-final-total').textContent = `$${formatNum(calc.finalTotal)}`;
-        activeBadge.textContent = "商家零買價";
-        activeBadge.className = "inline-block text-sm px-2 py-0.5 rounded font-semibold mr-1 bg-zinc-200 text-zinc-800";
-
-        checkoutBtn.disabled = false;
-        checkoutBtnText.textContent = "以零買價前往結帳";
-        payPrepaidBox.classList.add('hidden');
-        payInsufficientBox.classList.add('hidden');
-        payRetailBox.classList.remove('hidden');
-        document.getElementById('retail-potential-savings').textContent = formatNum(calc.savings);
-      } else {
-        activeBadge.classList.remove('hidden');
-        savingsRow.classList.remove('hidden');
-        document.getElementById('summary-savings').textContent = `-$${formatNum(calc.savings)}`;
-        document.getElementById('summary-final-total').textContent = `$${formatNum(calc.finalTotal)}`;
-        activeBadge.textContent = "儲值優惠價";
-        activeBadge.className = "inline-block text-[11px] px-1.5 py-0.5 rounded font-semibold mr-1 bg-salon-gold/25 text-salon-goldDark";
-
-        if (calc.canUsePrepaid) {
-          checkoutBtn.disabled = false;
-          checkoutBtnText.textContent = "確認訂購單並填寫出貨資訊";
-          payPrepaidBox.classList.remove('hidden');
-          payRetailBox.classList.add('hidden');
-          payInsufficientBox.classList.add('hidden');
-          document.getElementById('pay-cur-bal').textContent = formatNum(state.prepaidBalance);
-          document.getElementById('pay-rem-bal').textContent = formatNum(state.prepaidBalance - calc.finalTotal);
-        } else {
-          // 有儲值金但餘額不足 -> 強迫先再儲值才能訂購
-          checkoutBtn.disabled = true;
-          checkoutBtnText.textContent = "儲值金不足，請先加值再訂購";
-          payPrepaidBox.classList.add('hidden');
-          payRetailBox.classList.add('hidden');
-          payInsufficientBox.classList.remove('hidden');
-          document.getElementById('pay-shortage-amount').textContent = `$${formatNum(calc.shortage)}`;
-        }
-      }
-
-      lucide.createIcons();
-    }
-
-    // 手機版購物車抽屜切換
-    function toggleMobileCart() {
-      const drawer = document.getElementById('cart-drawer');
-      drawer.classList.toggle('hidden');
-    }
-
-    // ==========================================
-    // 6.5 預付儲值金功能 (5萬 / 10萬 / 20萬 / 30萬 / 50萬)
-    // ==========================================
-    function openTopupModal() {
-      document.getElementById('topup-modal-cur-bal').textContent = formatNum(state.prepaidBalance);
-      selectTopupAmount(state.selectedTopupAmount || 50000);
-      const modal = document.getElementById('topup-modal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-      lucide.createIcons();
-    }
-
-    function closeTopupModal() {
-      const modal = document.getElementById('topup-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    function selectTopupAmount(amount) {
-      state.selectedTopupAmount = amount;
-      document.querySelectorAll('.topup-amt-btn').forEach(btn => {
-        const btnAmt = parseInt(btn.getAttribute('data-amt'), 10);
-        if (btnAmt === amount) {
-          btn.className = "topup-amt-btn py-2.5 px-2 rounded-xl border-2 border-salon-gold bg-amber-50/70 text-zinc-900 font-extrabold text-sm transition text-center shadow-xs";
-        } else {
-          btn.className = "topup-amt-btn py-2.5 px-2 rounded-xl border border-zinc-200 bg-white hover:border-zinc-400 text-zinc-800 font-bold text-sm transition text-center";
-        }
-      });
-      document.getElementById('topup-selected-display').textContent = formatNum(amount);
-      document.getElementById('topup-after-display').textContent = formatNum(state.prepaidBalance + amount);
-    }
-
-    function submitTopup(e) {
-      e.preventDefault();
-      const amount = state.selectedTopupAmount;
-      const payMethod = document.querySelector('input[name="topup-payment"]:checked')?.value || '信用卡線上刷卡';
-
-      state.prepaidBalance += amount;
-      updateBalanceUI();
-      renderCart();
-      closeTopupModal();
-
-      const txNo = `TOP${new Date().getFullYear()}${Math.floor(100000 + Math.random() * 900000)}`;
-      let methodExtraHtml = "";
-
-      if (payMethod.includes("ATM")) {
-        const virtualAcc = `822-9908-${Math.floor(10000000 + Math.random() * 90000000)}`;
-        methodExtraHtml = `
-          <div class="flex justify-between text-zinc-600">
-            <span>轉帳虛擬帳號 (模擬已入帳)：</span>
-            <span class="font-mono font-bold text-blue-700">${virtualAcc}</span>
+        return `
+          <div 
+            draggable="true"
+            ondragstart="handleCatDragStart(event, '${c1.id}', 1, null)"
+            ondragover="handleCatDragOver(event, '${c1.id}', 1, null)"
+            ondragleave="handleCatDragLeave(event)"
+            ondrop="handleCatDrop(event, '${c1.id}', 1, null)"
+            ondragend="handleCatDragEnd(event)"
+            class="bg-white rounded-2xl p-3.5 border border-black/15 space-y-2.5 transition select-none"
+          >
+            <div class="flex items-center justify-between gap-1">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="cursor-grab active:cursor-grabbing text-brand-muted hover:text-black px-1 font-mono text-[16px]" title="按住拖拉調整順序">⋮⋮</span>
+                <span class="px-2 py-0.5 rounded-md bg-black text-white text-[15px] font-bold shrink-0">${l1BadgeLabel}</span>
+                <h4 class="text-[16px] font-bold text-black truncate">${escapeHtml(c1.name)}</h4>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button onclick="openCategoryModal('add', '${c1.id}', 2)" class="px-2.5 py-1 rounded-lg bg-black text-[15px] font-semibold text-white hover:bg-[#E8005F] transition">
+                  + 子類
+                </button>
+                <button onclick="openCategoryModal('edit', '${c1.id}', 1)" class="p-1.5 text-black/70 hover:text-black">
+                  <i data-lucide="pencil" class="w-4 h-4"></i>
+                </button>
+                <button onclick="requestDeleteCategory('${c1.id}')" class="p-1.5 text-[#E8005F]/80 hover:text-[#E8005F]">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+            ${l2Html ? `<div class="space-y-2 pt-1">${l2Html}</div>` : '<p class="text-[15px] text-brand-muted pl-2">尚無第二層子分類</p>'}
           </div>
         `;
-      } else {
-        methodExtraHtml = `
-          <div class="flex justify-between text-zinc-600">
-            <span>信用卡授權狀態：</span>
-            <span class="font-bold text-emerald-700">刷卡成功・即時入帳</span>
-          </div>
-        `;
-      }
+      }).join('');
 
-      document.getElementById('receipt-content').innerHTML = `
-        <div class="space-y-2 border-b border-zinc-200 pb-3 text-xs">
-          <div class="flex justify-between">
-            <span class="text-zinc-500">儲值單號：</span>
-            <span class="font-mono font-bold text-zinc-900">${txNo}</span>
-          </div>
-          <div class="flex justify-between">
-            <span class="text-zinc-500">付款方式：</span>
-            <span class="font-bold text-zinc-900">${payMethod}</span>
-          </div>
-          ${methodExtraHtml}
-        </div>
-        <div class="p-3.5 rounded-xl bg-amber-50 border border-salon-gold/40 space-y-1.5 text-xs">
-          <div class="font-bold text-salon-goldDark">預付儲值金已加值完成</div>
-          <div class="flex justify-between text-zinc-600">
-            <span>本次儲值金額：</span>
-            <span class="font-bold text-zinc-900">+$${formatNum(amount)}</span>
-          </div>
-          <div class="flex justify-between text-zinc-600 pt-1 border-t border-salon-gold/20">
-            <span>最新可用儲值餘額：</span>
-            <span class="font-extrabold text-emerald-700 text-sm">$${formatNum(state.prepaidBalance)}</span>
-          </div>
-        </div>
-      `;
-
-      const receiptModal = document.getElementById('receipt-modal');
-      receiptModal.classList.remove('hidden');
-      receiptModal.classList.add('flex');
       lucide.createIcons();
-      showToast(`已成功預付儲值 $${formatNum(amount)}，現在可繼續完成訂購！`);
     }
 
-    // ==========================================
-    // 7. 結帳與模擬訂單成立憑證
-    // ==========================================
-    function openCheckoutModal() {
-      const calc = getCartCalculation();
-      if (calc.isEmpty || calc.isInsufficient) return;
+    function openCategoryModal(mode, targetId, level) {
+      document.getElementById('cat-modal-mode').value = mode;
+      document.getElementById('cat-modal-level').value = level;
+      const parentInfo = document.getElementById('cat-modal-parent-info');
 
-      const selectedRetailMethod = document.querySelector('input[name="retail-payment-method"]:checked')?.value || '信用卡線上刷卡';
-      const priceLabel = calc.isZeroPrepaidMode ? "商家零買價" : "儲值優惠價";
-      const paymentLabel = calc.isZeroPrepaidMode ? selectedRetailMethod : "預繳儲值金全額扣款";
+      if (mode === 'add') {
+        document.getElementById('cat-modal-title').textContent = `新增第 ${level} 層分類`;
+        document.getElementById('cat-modal-id').value = '';
+        document.getElementById('cat-modal-parent-id').value = targetId || '';
+        document.getElementById('cat-modal-name').value = '';
 
-      document.getElementById('modal-order-summary').innerHTML = `
-        <div class="flex justify-between">
-          <span class="text-zinc-500">計價基準：</span>
-          <span class="font-bold text-zinc-900">${priceLabel} (共 ${calc.totalQty} 件商品)</span>
-        </div>
-        <div class="flex justify-between">
-          <span class="text-zinc-500">結帳付款方式：</span>
-          <span class="font-bold ${calc.isZeroPrepaidMode ? 'text-zinc-900' : 'text-salon-goldDark'}">${paymentLabel}</span>
-        </div>
-        <div class="flex justify-between pt-1.5 border-t border-zinc-200 text-sm">
-          <span class="font-bold text-zinc-800">訂單應付總額：</span>
-          <span class="font-extrabold text-zinc-900">$${formatNum(calc.finalTotal)}</span>
-        </div>
-      `;
-
-      const modal = document.getElementById('checkout-modal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closeCheckoutModal() {
-      const modal = document.getElementById('checkout-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    function submitOrder(e) {
-      e.preventDefault();
-      const calc = getCartCalculation();
-      if (calc.isEmpty || calc.isInsufficient) return;
-
-      const salonName = document.getElementById('input-salon-name').value;
-      const contact = document.getElementById('input-contact').value;
-      const taxId = document.getElementById('input-tax-id').value;
-      const address = document.getElementById('input-address').value;
-
-      const orderNo = `SLN${new Date().getFullYear()}${Math.floor(100000 + Math.random() * 900000)}`;
-      let paymentDetailHtml = "";
-
-      if (calc.isZeroPrepaidMode) {
-        // 無儲值金：以商家零買價進行信用卡或 ATM 虛擬帳號結帳
-        const selectedRetailMethod = document.querySelector('input[name="retail-payment-method"]:checked')?.value || '信用卡線上刷卡';
-        if (selectedRetailMethod.includes("ATM")) {
-          const virtualAcc = `822-9908-${Math.floor(10000000 + Math.random() * 90000000)}`;
-          paymentDetailHtml = `
-            <div class="p-3 rounded-xl bg-blue-50 border border-blue-200 space-y-1 text-xs">
-              <div class="font-bold text-blue-900">ATM 虛擬帳號轉帳資訊 (商家零買價)</div>
-              <div class="flex justify-between text-zinc-600">
-                <span>轉帳銀行代碼：</span>
-                <span class="font-mono font-bold text-zinc-900">822 (中國信託)</span>
-              </div>
-              <div class="flex justify-between text-zinc-600">
-                <span>專屬虛擬帳號：</span>
-                <span class="font-mono font-bold text-blue-700">${virtualAcc}</span>
-              </div>
-              <div class="flex justify-between text-zinc-600 pt-1 border-t border-blue-200/70">
-                <span>應轉帳金額：</span>
-                <span class="font-extrabold text-zinc-900">$${formatNum(calc.finalTotal)}</span>
-              </div>
-            </div>
-          `;
+        if (targetId) {
+          const parentCat = categories.find(c => c.id === targetId);
+          parentInfo.textContent = `上層分類：${parentCat ? parentCat.name : ''}`;
+          parentInfo.classList.remove('hidden');
         } else {
-          paymentDetailHtml = `
-            <div class="p-3 rounded-xl bg-zinc-100 border border-zinc-300 space-y-1 text-xs">
-              <div class="font-bold text-zinc-900">信用卡線上刷卡完成 (商家零買價)</div>
-              <div class="flex justify-between text-zinc-600">
-                <span>刷卡授權金額：</span>
-                <span class="font-extrabold text-zinc-900">$${formatNum(calc.finalTotal)}</span>
-              </div>
-              <div class="flex justify-between text-zinc-600">
-                <span>交易狀態：</span>
-                <span class="font-bold text-emerald-700">授權成功</span>
-              </div>
-            </div>
-          `;
+          parentInfo.classList.add('hidden');
         }
       } else {
-        // 扣除儲值餘額（已確保餘額 >= 訂單金額，不會產生負值）
-        state.prepaidBalance -= calc.finalTotal;
-        updateBalanceUI();
-
-        paymentDetailHtml = `
-          <div class="p-3 rounded-xl bg-amber-50 border border-salon-gold/40 space-y-1 text-xs">
-            <div class="font-bold text-salon-goldDark">已從預繳儲值金全額扣款</div>
-            <div class="flex justify-between text-zinc-600">
-              <span>本次扣款金額：</span>
-              <span class="font-bold text-zinc-900">-$${formatNum(calc.finalTotal)}</span>
-            </div>
-            <div class="flex justify-between text-zinc-600">
-              <span>最新剩餘儲值金：</span>
-              <span class="font-bold text-emerald-700">$${formatNum(state.prepaidBalance)}</span>
-            </div>
-          </div>
-        `;
+        const cat = categories.find(c => c.id === targetId);
+        if (!cat) return;
+        document.getElementById('cat-modal-title').textContent = `編輯第 ${cat.level} 層分類`;
+        document.getElementById('cat-modal-id').value = cat.id;
+        document.getElementById('cat-modal-parent-id').value = cat.parentId || '';
+        document.getElementById('cat-modal-name').value = cat.name;
+        parentInfo.classList.add('hidden');
       }
 
-      document.getElementById('receipt-content').innerHTML = `
-        <div class="space-y-2 border-b border-zinc-200 pb-3 text-xs">
-          <div class="flex justify-between">
-            <span class="text-zinc-500">訂單編號：</span>
-            <span class="font-mono font-bold text-zinc-900">${orderNo}</span>
-          </div>
-          <div class="flex justify-between">
-            <span class="text-zinc-500">訂購沙龍：</span>
-            <span class="font-bold text-zinc-900">${salonName} (${contact})</span>
-          </div>
-          <div class="flex justify-between">
-            <span class="text-zinc-500">統一編號：</span>
-            <span class="text-zinc-800">${taxId || '無'}</span>
-          </div>
-          <div class="flex justify-between">
-            <span class="text-zinc-500">配送地址：</span>
-            <span class="text-zinc-800 text-right max-w-[220px]">${address}</span>
-          </div>
-        </div>
-        ${paymentDetailHtml}
-      `;
+      document.getElementById('category-form-modal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('cat-modal-name').focus(), 50);
+    }
 
-      // 清空購物車並關閉結帳窗、開啟憑證窗
-      state.cart = [];
-      renderCart();
-      closeCheckoutModal();
-      
-      // 若手機版購物車開啟中則關閉
-      const drawer = document.getElementById('cart-drawer');
-      if (!drawer.classList.contains('hidden') && window.innerWidth < 1024) {
-        drawer.classList.add('hidden');
+    function closeCategoryModal() {
+      document.getElementById('category-form-modal').classList.add('hidden');
+    }
+
+    function handleSaveCategory(event) {
+      event.preventDefault();
+      const mode = document.getElementById('cat-modal-mode').value;
+      const id = document.getElementById('cat-modal-id').value;
+      const parentId = document.getElementById('cat-modal-parent-id').value || null;
+      const level = parseInt(document.getElementById('cat-modal-level').value, 10);
+      const name = document.getElementById('cat-modal-name').value.trim();
+
+      if (!name) return;
+
+      if (mode === 'add') {
+        categories.push({
+          id: 'cat_' + Date.now(),
+          name,
+          parentId,
+          level
+        });
+        showToast('分類已新增');
+      } else {
+        const idx = categories.findIndex(c => c.id === id);
+        if (idx !== -1) {
+          categories[idx].name = name;
+        }
+        showToast('分類名稱已更新');
       }
 
-      const receiptModal = document.getElementById('receipt-modal');
-      receiptModal.classList.remove('hidden');
-      receiptModal.classList.add('flex');
+      saveCategories();
+      closeCategoryModal();
+      renderCmsCategoryTree();
+    }
+
+    function requestDeleteCategory(catId) {
+      const target = categories.find(c => c.id === catId);
+      if (!target) return;
+
+      openConfirmDialog(
+        '刪除分類',
+        `確定要刪除「${target.name}」嗎？其底下的子分類也會一併移除（商品將保留並解除該分類關聯）。`,
+        () => {
+          // 找出所有要刪除的分類 ID（包含子孫分類）
+          const idsToDelete = new Set([catId]);
+          if (target.level === 1) {
+            const l2Children = categories.filter(c => c.parentId === catId);
+            l2Children.forEach(c2 => {
+              idsToDelete.add(c2.id);
+              categories.filter(c => c.parentId === c2.id).forEach(c3 => idsToDelete.add(c3.id));
+            });
+          } else if (target.level === 2) {
+            categories.filter(c => c.parentId === catId).forEach(c3 => idsToDelete.add(c3.id));
+          }
+
+          categories = categories.filter(c => !idsToDelete.has(c.id));
+
+          // 清理商品中的多分類關聯（移除包含已刪除分類的路徑）
+          products = products.map(p => {
+            const updatedPaths = getProductCategoryPaths(p).filter(
+              cp => !idsToDelete.has(cp.cat1) && !idsToDelete.has(cp.cat2) && !idsToDelete.has(cp.cat3)
+            );
+            const primary = updatedPaths[0] || { cat1: '', cat2: '', cat3: '' };
+            return {
+              ...p,
+              cat1: primary.cat1,
+              cat2: primary.cat2,
+              cat3: primary.cat3,
+              categoryPaths: updatedPaths
+            };
+          });
+
+          saveCategories();
+          saveProducts();
+          renderCmsCategoryTree();
+          renderCmsProductList();
+          showToast('分類已刪除');
+        }
+      );
+    }
+
+    // --- Tab 3: 訂購按鈕與系統重置設定 ---
+    function loadSettingsToForm() {
+      document.getElementById('setting-btn-text').value = settings.orderButtonText || '立即訂購';
+      document.getElementById('setting-order-url').value = settings.orderUrl || '';
+    }
+
+    function saveOrderSettings() {
+      const text = document.getElementById('setting-btn-text').value.trim() || '立即訂購';
+      const url = document.getElementById('setting-order-url').value.trim();
+
+      settings.orderButtonText = text;
+      settings.orderUrl = url;
+      saveSettings();
+      showToast('立即訂購按鈕設定已儲存');
+    }
+
+    function requestResetDemoData() {
+      openConfirmDialog(
+        '重置為預設資料',
+        '這將會清除您目前自訂的商品、分類與連結設定，並恢復為初始的沙龍髮品範例資料。確定要重置嗎？',
+        () => {
+          categories = JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
+          products = JSON.parse(JSON.stringify(DEFAULT_PRODUCTS)).map(p => ({
+            ...p,
+            categoryPaths: getProductCategoryPaths(p)
+          }));
+          settings = { ...DEFAULT_SETTINGS };
+          saveCategories();
+          saveProducts();
+          saveSettings();
+          renderCmsDashboard();
+          showToast('已還原為預設範例資料');
+        }
+      );
+    }
+
+    // ==================== 共用工具函式 ====================
+    function getCategoryPathNames(c1Id, c2Id, c3Id) {
+      const names = [];
+      if (c1Id) {
+        const c1 = categories.find(c => c.id === c1Id);
+        if (c1) names.push(c1.name);
+      }
+      if (c2Id) {
+        const c2 = categories.find(c => c.id === c2Id);
+        if (c2) names.push(c2.name);
+      }
+      if (c3Id) {
+        const c3 = categories.find(c => c.id === c3Id);
+        if (c3) names.push(c3.name);
+      }
+      return names;
+    }
+
+    function openConfirmDialog(title, message, onConfirm) {
+      document.getElementById('confirm-dialog-title').textContent = title;
+      document.getElementById('confirm-dialog-msg').textContent = message;
+      pendingConfirmCallback = onConfirm;
+
+      const okBtn = document.getElementById('confirm-dialog-ok-btn');
+      okBtn.onclick = () => {
+        closeConfirmDialog();
+        if (typeof pendingConfirmCallback === 'function') {
+          pendingConfirmCallback();
+        }
+      };
+
+      document.getElementById('confirm-dialog').classList.remove('hidden');
       lucide.createIcons();
     }
 
-    function closeReceiptModal() {
-      const receiptModal = document.getElementById('receipt-modal');
-      receiptModal.classList.add('hidden');
-      receiptModal.classList.remove('flex');
+    function closeConfirmDialog() {
+      document.getElementById('confirm-dialog').classList.add('hidden');
     }
 
-    // Toast 通知
-    let toastTimer;
+    let toastTimer = null;
     function showToast(msg) {
-      const toast = document.getElementById('toast');
-      document.getElementById('toast-msg').textContent = msg;
-      toast.classList.remove('opacity-0');
-      clearTimeout(toastTimer);
+      const toast = document.getElementById('toast-notification');
+      document.getElementById('toast-message').textContent = msg;
+      toast.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
       toastTimer = setTimeout(() => {
-        toast.classList.add('opacity-0');
+        toast.classList.add('hidden');
       }, 2400);
     }
 
-    // 啟動頁面
-    window.addEventListener('DOMContentLoaded', init);
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // 啟動應用程式
+    window.addEventListener('DOMContentLoaded', initApp);
   </script>
 </body>
 </html>
